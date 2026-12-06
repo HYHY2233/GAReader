@@ -1,7 +1,7 @@
 {
   "format": "gareader-source-manifest-v1",
   "created_on": "2026-12-07",
-  "code_commit": "78acef85f934d71d7dcb2a6e623193505f49bfd9",
+  "code_commit": "bdc7dabdbd84f2792c0a165ecaed53b988417dbf",
   "note": "Hashes cover the Git source blobs in this distribution. Runtime data and this manifest are excluded.",
   "files": [
     {
@@ -131,8 +131,8 @@
     },
     {
       "path": "app/library/batches.py",
-      "bytes": 16432,
-      "sha256": "6658ca739934bbd8503497eb6d52bb4c32d326ee5e844fe3847b7769774c38c2"
+      "bytes": 16548,
+      "sha256": "ac9db354615267e20256f64a9396184e206b8e23c158005cadfc872ab1ea1ae2"
     },
     {
       "path": "app/library/build_info.py",
@@ -561,8 +561,8 @@
     },
     {
       "path": "app/library/test_document_profiles.py",
-      "bytes": 12866,
-      "sha256": "7091377e00412274635c949f9b913ee3466816e907d159a6afa5d1383d9e15b1"
+      "bytes": 13089,
+      "sha256": "2a9292c6fedea5d34ff2addf34e11c1c14f65cfd10b334a7359a70f56355784f"
     },
     {
       "path": "app/library/test_integrity_fix.py",
@@ -4561,8 +4561,8 @@
     },
     {
       "path": "app/static/upload-choose.css",
-      "bytes": 1314,
-      "sha256": "bfcca6c54effc173fb2b02607daa99eaf5c07fa0277723efe330f6cb6ee9d18f"
+      "bytes": 5828,
+      "sha256": "f0354f00ab177935ba3f1441c148bbbdff44a0a4e0e01d99c1ecca8f5e1f6db9"
     },
     {
       "path": "app/static/upload-previews.svg",
@@ -4746,8 +4746,8 @@
     },
     {
       "path": "app/templates/library/upload_choose.html",
-      "bytes": 2044,
-      "sha256": "8c671f663bd0920f41383bb2ed57900f8a29b4f3a71ab676ff687712b1ec63f0"
+      "bytes": 3050,
+      "sha256": "35397c0d2c5ee4ce013d937242ed25622bd30f771681340bc9a8a87e0599addb"
     },
     {
       "path": "app/templates/library/upload_schematic.html",

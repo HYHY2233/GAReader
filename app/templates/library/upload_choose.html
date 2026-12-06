@@ -1,22 +1,41 @@
 {% extends 'base.html' %}{% load static %}
 {% block title %}上传资料 · GAReader{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'upload-choose.css' %}">{% endblock %}
+{% block body_class %}upload-gallery{% endblock %}
 {% block content %}
 <main class="upload-hub">
   <a class="upload-back" href="{% url 'home' %}">← 返回资料库</a>
   <h1>上传资料</h1>
-  <section class="upload-result-entry" aria-labelledby="choose-result">
-    <div>
-      <h2 id="choose-result">已有结果包</h2>
-      <p>选择 Codex 返回的 ZIP。</p>
-    </div>
-    <a class="button primary" href="{% url 'upload' %}?step=3">上传结果包</a>
-  </section>
-  <section class="upload-source-entry" aria-labelledby="choose-type">
-    <h2 id="choose-type">上传原文或图纸</h2>
+  <nav class="upload-paths" aria-label="按文件选择上传方式">
+    <a class="upload-path" href="#choose-type">
+      <strong>上传原件</strong>
+      <span class="upload-path-format">PDF、DOCX 或图纸</span>
+      <span class="upload-path-action">选择原件类型 <span aria-hidden="true">→</span></span>
+    </a>
+    <a class="upload-path" href="{% url 'upload' %}?step=3">
+      <strong>上传结果包</strong>
+      <span class="upload-path-format">Codex 返回的 ZIP</span>
+      <span class="upload-path-action">选择结果 ZIP <span aria-hidden="true">→</span></span>
+    </a>
+  </nav>
+  <section aria-labelledby="choose-type">
+    <h2 id="choose-type" tabindex="-1">原件类型</h2>
+    {% static 'upload-previews.svg' as previews %}
     <nav class="upload-kinds" aria-labelledby="choose-type">
       {% for key, label in kinds %}
-        <a class="upload-kind" data-kind="{{ key }}" href="{% if key == 'schematic' %}{% url 'upload-schematic' %}{% else %}{% url 'upload-document' key %}{% endif %}">{{ label }}<span aria-hidden="true">→</span></a>
+        <a class="upload-kind" data-kind="{{ key }}" href="{% if key == 'schematic' %}{% url 'upload-schematic' %}{% else %}{% url 'upload-document' key %}{% endif %}">
+          <span class="kind-stage" aria-hidden="true">
+            <svg class="kind-preview" viewBox="0 0 320 176" focusable="false">
+              <use href="{{ previews }}#{{ key }}"/>
+              {% if key == 'schematic' %}<use class="flow-pulse" href="{{ previews }}#flow-route"/>{% endif %}
+            </svg>
+          </span>
+          <span class="kind-caption">
+            <strong>{{ label }}</strong>
+            <span class="kind-description">{% if key == 'schematic' %}上传图纸{% else %}生成 Codex 任务包{% endif %}</span>
+            <span class="kind-arrow" aria-hidden="true">→</span>
+          </span>
+        </a>
       {% endfor %}
     </nav>
   </section>

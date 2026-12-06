@@ -45,7 +45,10 @@ def new_job(owner,kind,specs,client_key,retry=None,document_type='paper',materia
         name=clean_name(spec.get('name'));size=spec.get('size');suffix=Path(name).suffix.lower()
         limit=150*1024**2 if kind=='task' else (MAX_BATCH if len(specs)==1 else MAX_RESULT)
         if type(size)is not int or not 0<size<=limit:raise ValueError('原文单篇最多150 MiB；结果单篇200 MiB，批次包400 MiB。')
-        if suffix not in ({'.pdf','.docx'} if kind=='task' else {'.zip'}):raise ValueError('请选择 PDF/DOCX 原文或 ZIP 结果。')
+        if kind == 'task' and suffix not in {'.pdf', '.docx'}:
+            raise ValueError('请选择 PDF 或 DOCX 原件。')
+        if kind == 'result' and suffix != '.zip':
+            raise ValueError('请选择 Codex 返回的 ZIP 结果包。')
         normalized.append({'name':name,'size':size,**({'document_type':document_type} if document_type!='paper' else {}),
                            **({'material_type':material_type} if material_type else {})})
     if sum(s['size'] for s in normalized)>MAX_BATCH:raise ValueError('每批合计不超过 400 MiB。')

@@ -171,8 +171,11 @@ class DocumentProfileBatchTests(TestCase):
             home = BeautifulSoup(self.client.get('/', {'material_type': kind}).content, 'html.parser')
             self.assertEqual(home.select_one('.sitebar a.primary')['href'], '/upload/')
         chooser = BeautifulSoup(self.client.get('/upload/').content, 'html.parser')
+        paths = chooser.select('.upload-paths > a')
+        self.assertEqual([link['href'] for link in paths], ['#choose-type', '/upload/?step=3'])
         cards = chooser.select('.upload-kind')
         self.assertEqual([card['data-kind'] for card in cards], list(MaterialType.values))
+        self.assertTrue(all(card.select_one('svg use') for card in cards))
         self.assertIsNone(chooser.select_one('input[type=file]'))
         for card in cards:
             kind = card['data-kind']

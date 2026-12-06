@@ -17,6 +17,7 @@ from .models import AnnotationAnchor, Comment, PaperRevision
 from .revisions import file_hash, manifest_for, pdf_for, read_json, revision_dir
 from .views import api, comment_json, serve_file, visible_paper
 from .discussion import visible_threads
+from .middleware import SITE_CSP
 
 
 def get_revision(request, paper, revision_id=None):
@@ -45,11 +46,34 @@ def revision_reader(request,pk,revision_id=None):
     if manifest.get('reader_sha256') and file_hash(folder/'reader.html')!=manifest['reader_sha256']:
         raise ValueError('阅读快照校验失败。')
     body=(folder/'reader.html').read_text(encoding='utf-8')
-    for image in folder.glob('image-*'):
-        body=body.replace('@@IMAGE:'+image.stem.split('-')[1]+'@@',reverse('revision-file',args=[pk,revision.id,image.name]))
-    return render(request,'library/reader.html',{'paper':paper,'revision':revision,'body':body,'manifest':manifest,
+    standard=revision.content_format=='gareader.article-1.0'
+    if standard:
+        from .standard_articles import render_snapshot_body
+        body=render_snapshot_body(folder,lambda name:reverse('standard-resource',args=[pk,revision.id,name]))
+    else:
+        for image in folder.glob('image-*'):
+            body=body.replace('@@IMAGE:'+image.stem.split('-')[1]+'@@',reverse('revision-file',args=[pk,revision.id,image.name]))
+    from .standard_articles import source_details
+    schematic = revision.content_format == 'schematic-original'
+    drawing_file = ''
+    animation_url = ''
+    if schematic and 'drawing.html' in manifest['assets']:
+        drawing_file = 'drawing.html'
+        animation_url = reverse('revision-file', args=[pk, revision.id, drawing_file])
+    elif schematic:
+        drawing_file = 'original.pdf' if revision.pdf_sha256 else next(
+            (name for name in manifest['assets'] if name.startswith('image-0.')), '')
+    response = render(request,'library/reader.html',{'paper':paper,'revision':revision,'body':body,'manifest':manifest,
+        'animation_url':animation_url,
+        'schematic':schematic, 'drawing_file':drawing_file, 'drawing_extension':drawing_file.rsplit('.',1)[-1],
+        'standard':standard, 'native_chinese':revision.content_mode=='zh_original',
+        'source_label':manifest.get('source_label','英文'), 'pdf_label':manifest.get('pdf_label','原版 PDF'),
+        'sources':source_details(manifest.get('sources',[])),
         'old_revision':revision.id!=paper.current_revision_id,'revision_has_map':(folder/'paragraph_map.json').is_file(),
         'nav':read_json(folder/'nav.json'),'selected_tags':list(paper.tags.all())})
+    if animation_url:
+        response['Content-Security-Policy'] = SITE_CSP + '; frame-src ' + request.build_absolute_uri(animation_url)
+    return response
 
 
 @login_required
@@ -59,6 +83,22 @@ def revision_file(request,pk,revision_id,name):
     manifest=manifest_for(revision);expected=manifest.get('assets',{}).get(name)
     if expected and file_hash(revision_dir(revision)/name)!=expected:
         raise Http404('内容快照附件校验失败。')
+    if name == 'drawing.html' and revision.content_format == 'schematic-original' and expected:
+        play = request.GET.get('play') == '1'
+        response = FileResponse((revision_dir(revision)/name).open('rb'), as_attachment=not play,
+                                filename=name if play else paper.title_zh + '.html',
+                                content_type='text/html; charset=utf-8' if play else 'application/octet-stream')
+        response['Referrer-Policy'] = 'no-referrer'
+        if play:
+            response['X-Frame-Options'] = 'SAMEORIGIN'
+            response['Content-Security-Policy'] = (
+                "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; "
+                "style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; "
+                "form-action 'none'; base-uri 'none'; frame-ancestors 'self'"
+            )
+        else:
+            response['Content-Security-Policy'] = "sandbox; default-src 'none'"
+        return response
     return serve_file(revision_dir(revision),name,paper.trusted_original or request.user.is_staff)
 
 
@@ -163,6 +203,8 @@ def annotations(request,pk):
             if old is None:
                 old=cache[anchor.revision_id]=manifest_for(anchor.revision)
             item['source']=anchor.source
+            item['source_context']={'pdf_label':old.get('pdf_label','原版 PDF'),
+                                    'source_label':old.get('source_label','英文')}
             item['projections']=project(anchor.source,old,current_manifest,pdf,view)
         threads.append(item)
     return JsonResponse({'threads':threads,'removed_ids':removed_ids,'count':count,'cursor':cursor.isoformat(),'revision_id':str(revision.id),'view':view})

@@ -1,0 +1,24 @@
+{
+  "time": "2026-10-20T09:28:52.948681+00:00",
+  "checks": [
+    {
+      "target": "0005",
+      "status": "PASS",
+      "original_rows_and_files_unchanged": true
+    },
+    {
+      "target": "0003",
+      "status": "PASS",
+      "original_rows_and_files_unchanged": true
+    },
+    {
+      "target": "0005",
+      "status": "PASS",
+      "original_rows_and_files_unchanged": true
+    },
+    {
+      "name": "new-format guard stops before destructive reversal",
+      "status": "PASS"
+    }
+  ]
+}

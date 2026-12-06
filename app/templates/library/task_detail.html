@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}任务包 · GAReader{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'packages.css' %}"><script src="{% static 'packages.js' %}" defer></script>{% endblock %}
+{% block content %}
+<main class="form-sheet package-sheet upload-panel">
+  <a class="upload-back" href="{% if batch %}{% url 'batch-detail' batch.id %}{% else %}{% url 'upload' %}{% endif %}">← {% if batch %}返回批次{% else %}返回上传{% endif %}</a>
+  {% if preparation.state == 'ready' %}
+    <h1>任务包已生成</h1>
+    <p class="upload-filename">{{ preparation.metadata.original_filename }}</p>
+    <p>把任务包和提示词发给 Codex。</p>
+    <div class="task-actions">
+      <a class="button" href="{% url 'task-download' preparation.id %}">下载任务包</a>
+      {% include 'library/task_start.html' %}
+    </div>
+    <a class="button primary task-next" href="{% url 'upload-document' preparation.metadata.document_type|default:'paper' %}?step=3">下一步：上传结果包 →</a>
+  {% else %}
+    <h1>任务包未生成</h1>
+    {% include 'library/package_issues.html' with issues=preparation.validation.issues %}
+    <a class="button primary" href="{% url 'upload-document' preparation.metadata.document_type|default:'paper' %}">重新选择原文</a>
+  {% endif %}
+  <form class="task-remove" method="post" action="{% url 'preparation-delete' preparation.id %}">{% csrf_token %}<button>删除暂存</button></form>
+</main>
+{% endblock %}

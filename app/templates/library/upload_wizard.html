@@ -1,0 +1,48 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}{% if step == '3' %}上传结果包{% elif step == '2' %}交给 Codex{% else %}上传{{ kind_label }}{% endif %} · GAReader{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'packages.css' %}"><script src="{% static 'packages.js' %}" defer></script><script src="{% static 'batches.js' %}" defer></script>{% endblock %}
+{% block content %}
+<main class="form-sheet package-sheet upload-panel">
+  <a class="upload-back" href="{% url 'upload' %}">← 返回上传</a>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if form.is_bound and form.errors %}<div class="error" role="alert">{{ form.errors }}</div>{% endif %}
+  {% if step == '3' %}
+    <h1>上传结果包</h1>
+    <form method="post" enctype="multipart/form-data" action="{% url 'create-result' %}{% if repair_batch %}?batch={{ repair_batch|urlencode }}{% endif %}" data-package-form{% if not repair_batch %} data-batch-submit{% endif %} data-busy-text="正在检查…">
+      {% csrf_token %}{{ result_form.non_field_errors }}{{ result_form.retry }}
+      {% if not generic_result %}<input type="hidden" name="material_type" value="{{ kind }}">{% endif %}{{ result_form.material_type.errors }}
+      <div class="package-drop upload-file" data-drop-zone>
+        <label for="{{ result_form.result.id_for_label }}">选择 Codex 返回的 ZIP</label>
+        {{ result_form.result }}
+        <small>最多 5 份，每份 200 MiB，合计 400 MiB。也可上传一份批次 ZIP。</small>
+      </div>
+      {{ result_form.result.errors }}
+      <button class="primary">上传并检查结果</button>
+      <p role="status" data-package-status></p>
+    </form>
+  {% elif step == '2' %}
+    <h1>交给 Codex</h1>
+    <p>将任务包和提示词一起发给 Codex。</p>
+    {% include 'library/task_start.html' %}
+    <div class="package-links">
+      <a class="button primary" href="{% url 'upload-document' kind %}?step=3">上传返回的结果包</a>
+      <a href="{% url 'materials' kind|add:'-toolkit.zip' %}">下载离线制作材料</a>
+    </div>
+  {% else %}
+    <h1>上传{{ kind_label }}</h1>
+    <form method="post" enctype="multipart/form-data" action="{% url 'create-task' %}" data-package-form data-batch-submit data-busy-text="正在生成任务包…">
+      {% csrf_token %}{{ task_form.non_field_errors }}
+      <input type="hidden" name="document_type" value="{{ kind }}">{{ task_form.document_type.errors }}
+      <div class="package-drop upload-file" data-drop-zone>
+        <label for="{{ task_form.source.id_for_label }}">选择原文 PDF 或 DOCX</label>
+        {{ task_form.source }}
+        <small>最多 5 份，每份 150 MiB，合计 400 MiB。</small>
+      </div>
+      {{ task_form.source.errors }}
+      <button class="primary">生成任务包</button>
+      <p role="status" data-package-status></p>
+    </form>
+    <a href="{% url 'upload-document' kind %}?step=3">已有结果包？直接上传</a>
+  {% endif %}
+</main>
+{% endblock %}

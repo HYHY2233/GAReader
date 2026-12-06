@@ -4,9 +4,17 @@
 <link rel="stylesheet" href="{% static 'pdfjs/text_layer.css' %}">
 <link rel="stylesheet" href="{% static 'reader-four-views.css' %}">
 <link rel="stylesheet" href="{% static 'reader-annotations.css' %}">
+<link rel="stylesheet" href="{% static 'standard-paper.css' %}">
+<link rel="stylesheet" href="{% static 'reader-feedback.css' %}">
 <script src="{% static 'reader-text.js' %}" defer></script>
+<script src="{% static 'vendor/js-sha256/sha256.min.js' %}" defer></script>
 <script src="{% static 'reader-views.js' %}" defer></script>
+{% include 'library/reaction_head.html' %}
+<script src="{% static 'reader-comment-menu.js' %}" defer></script>
 <script src="{% static 'reader.js' %}" defer></script>
+<script src="{% static 'reader-activity.js' %}" defer></script>
+<script src="{% static 'reader-comment-reactions.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'reader-activity.css' %}">
 <script src="{% static 'reader-google.js' %}" defer></script>
 <script src="{% static 'reader-pdf.js' %}" defer></script>
 <script src="{% static 'annotation-display.js' %}" defer></script><script src="{% static 'annotation-presentation.js' %}" defer></script>
@@ -14,16 +22,18 @@
 <script src="{% static 'reader-navigation.js' %}" defer></script>
 <script src="{% static 'reader-geometry.js' %}" defer></script>
 <script src="{% static 'reader-annotations.js' %}" defer></script>
+<script src="{% static 'reader-formulas.js' %}" defer></script>
+<script src="{% static 'reader-tags.js' %}" defer></script><script src="{% static 'reader-categories.js' %}" defer></script>
 {% endblock %}
 {% block header %}
-<header class="readerbar">
+<header class="readerbar{% if native_chinese %} native-chinese{% endif %}">
   <div class="reader-heading"><a class="back" href="/" aria-label="返回论文库"><span class="reader-logo" aria-hidden="true">▤</span> GAReader</a><h1 title="{{ paper.title_zh }}">{{ paper.title_zh }}</h1><span class="reader-user">{{ user.first_name|default:user.username }}</span></div>
   <div class="reader-actions">
-    <div class="view-switch" role="group" aria-label="阅读视图">
-      <button type="button" data-view="both" class="selected" aria-pressed="true">中英对照</button>
+    <div class="view-switch" role="group" aria-label="阅读视图"{% if schematic %} hidden{% endif %}>
+      {% if not native_chinese %}<button type="button" data-view="both" class="selected" aria-pressed="true">{% if source_label == '英文' %}中英对照{% else %}中外文对照{% endif %}</button>{% endif %}
       <button type="button" data-view="zh" aria-pressed="false">中文</button>
-      <button type="button" data-view="en" aria-pressed="false">英文</button>
-      <button type="button" data-view="pdf" aria-pressed="false" {% if not revision.pdf_sha256 %}disabled aria-describedby="no-pdf" title="未提供原版 PDF"{% endif %}>原版 PDF</button>
+      {% if not native_chinese %}<button type="button" data-view="en" aria-pressed="false">{{ source_label|default:'英文' }}</button>{% endif %}
+      <button type="button" data-view="pdf" aria-pressed="false" {% if not revision.pdf_sha256 %}disabled aria-describedby="no-pdf" title="未提供 PDF"{% endif %}>{{ pdf_label|default:'原版 PDF' }}</button>
     </div>
     <div class="reader-preferences" role="group" aria-label="阅读设置">
       <label for="theme">主题 <select id="theme"><option value="auto">跟随系统</option><option value="light">明亮</option><option value="dark">暗色</option><option value="sepia">护眼</option></select></label>
@@ -33,7 +43,7 @@
       </div>
       <label class="motion-check"><input type="checkbox" id="reduce-motion">减少动效</label><label class="source-check"><input type="checkbox" id="source-toggle" checked>来源</label>
     </div>
-    <nav aria-label="阅读工具"><button data-panel="contents">目录</button><button data-panel="search">查找</button><button id="google-button" type="button" title="Google 检索 · Alt+G" aria-keyshortcuts="Alt+g">Google ↗</button><button data-panel="scores">评分</button><button data-panel="comments">全文评论</button><button data-panel="more">更多</button></nav>
+    <nav aria-label="阅读工具"><button data-panel="contents">目录</button><button data-panel="search">查找</button><button id="google-button" type="button" title="Google 检索 · Alt+G" aria-keyshortcuts="Alt+g">Google ↗</button><button data-panel="scores" aria-controls="article-ratings">评分</button><button data-panel="comments" aria-controls="article-comments">全文评论</button><button type="button" data-panel="categories" aria-controls="reader-category-editor">分类</button><button data-panel="more">更多</button></nav>
   </div>
   <div class="annotation-toolbar"><button id="inline-toggle" type="button" aria-pressed="true">页内批注：开</button><button id="annotations-toggle" type="button" aria-expanded="false" aria-controls="annotation-overview">批注汇总 <span id="annotation-count">0</span></button><button id="continue-draft" hidden>继续草稿</button><button id="source-return" hidden>← 返回刚才的阅读位置</button><button id="focus-clear" hidden>结束临时定位</button><span id="reader-status" role="status" aria-live="polite"></span></div>
   <div id="pdf-controls" class="pdf-controls" role="group" aria-label="原版 PDF 控件" hidden>
@@ -44,19 +54,38 @@
 </header>
 {% endblock %}
 {% block content %}
-<div id="reader" data-view="both" data-paper="{{ paper.id }}" data-user="{{ user.id }}" data-revision="{{ revision.id|default:paper.content_hash }}" data-content-hash="{{ paper.content_hash }}" data-csrf="{{ csrf_token }}" data-has-pdf="{% if revision.pdf_sha256 %}true{% else %}false{% endif %}"
+{% include 'library/reaction_picker.html' %}
+<div id="comment-context-menu" class="comment-context-menu" role="dialog" aria-label="评论操作与表情" tabindex="-1" popover="manual" hidden>
+  <div class="comment-menu-top">
+    <div class="comment-menu-quick" role="group" aria-label="常用表情"></div>
+    <button type="button" class="comment-menu-more" aria-label="展开全部表情" aria-expanded="false" aria-controls="comment-menu-full">⌄</button>
+  </div>
+  <div id="comment-menu-full" hidden>
+    <input type="search" aria-label="搜索表情" placeholder="搜索表情" autocomplete="off">
+    <p class="muted" data-comment-reaction-empty role="status" hidden>没有找到匹配的表情。</p>
+    <div class="comment-menu-grid" role="group" aria-label="全部表情"></div>
+  </div>
+  <div class="comment-menu-actions" role="group" aria-label="评论操作"></div>
+</div>
+<div id="reader" data-view="{% if native_chinese %}zh{% else %}both{% endif %}" data-content-mode="{{ revision.content_mode }}" data-content-format="{{ revision.content_format }}" data-paper="{{ paper.id }}" data-user="{{ user.id }}" data-revision="{{ revision.id|default:paper.content_hash }}" data-content-hash="{{ paper.content_hash }}" data-csrf="{{ csrf_token }}" data-has-pdf="{% if revision.pdf_sha256 %}true{% else %}false{% endif %}"
  data-pdf-library="{% static 'pdfjs/pdf.min.mjs' %}" data-pdf-worker="{% static 'pdfjs/pdf.worker.min.mjs' %}" data-pdf-assets="{% get_static_prefix %}pdfjs/">
-  <div class="reading-caption"><span id="view-label">中英对照</span><span>图表与公式保留原貌</span>{% if not revision.pdf_sha256 %}<span id="no-pdf">未提供原版 PDF</span>{% endif %}</div>
+  <div class="reading-caption"><span id="view-label">{% if schematic %}原理图{% elif native_chinese %}中文正文{% elif source_label == '英文' %}中英对照{% else %}中外文对照{% endif %}</span>{% if schematic %}<a href="{% url 'revision-file' paper.id revision.id drawing_file %}" download="{{ paper.title_zh }}.{{ drawing_extension }}">下载原图</a>{% else %}<span>图表与公式保留原貌</span>{% endif %}{% if not schematic and not revision.pdf_sha256 %}<span id="no-pdf">{% if standard %}未提供 PDF{% else %}未提供原版 PDF{% endif %}</span>{% endif %}</div>
   {% include 'library/paper_tags.html' %}
+  <p class="reader-attribution">上传者：{% include "library/member_identity.html" with member=paper.submitter %} · <a href="{% url 'home' %}?material_type={{ paper.material_type }}">{{ paper.get_material_type_display }}</a> · <a href="{% url 'category-index' %}">主题分类</a></p>
+  <details class="reader-tag-editor" id="reader-tag-editor"><summary>添加或移除论文标签</summary><p>共享给读者，最多 5 个；手动修改会保留。可选候选，也可输入自定义标签。</p><div class="reader-tag-chips" data-reader-tags></div><form class="reader-tag-add"><label for="reader-tag-name" class="sr-only">标签名称</label><input id="reader-tag-name" maxlength="60" required placeholder="输入标签名称"><button>添加标签</button></form><div class="tag-candidates" data-tag-candidates></div><p role="status" aria-live="polite"></p></details>
   {% if old_revision %}<p class="revision-banner">正在阅读旧修订。<a href="{% url 'reader' paper.id %}">返回当前版本</a></p>{% endif %}
+  {% include 'library/reader-feedback.html' %}
+  {% include 'library/reader-comments.html' %}
   <div id="reading-layout" class="reading-layout">
-    <div class="reading-main"><div id="article" class="article">{{ body|safe }}</div><div id="pdf-reader" hidden><div id="pdf-pages"></div></div></div>
+    <div class="reading-main"><div id="article" class="article">{% if animation_url %}
+      <iframe class="schematic-animation" src="{{ animation_url }}?play=1" title="{{ paper.title_zh }} · 动画原理图" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+    {% else %}{{ body|safe }}{% endif %}</div><div id="pdf-reader" hidden><div id="pdf-pages"></div></div></div>
     <aside id="annotation-rail" aria-label="页边批注" hidden></aside>
   </div>
   <svg id="annotation-connectors" aria-hidden="true"></svg><div id="annotation-overlays" aria-hidden="true"></div><div id="annotation-markers"></div>
   <aside id="annotation-composer" class="annotation-surface" aria-labelledby="annotation-editor-title" hidden>
     <header class="annotation-surface-head"><h2 id="annotation-editor-title">新建批注</h2><button id="composer-close" type="button" aria-label="收起当前草稿">✕</button></header>
-    <section id="annotation-editor"><p id="annotation-editor-source" class="muted"></p><details class="composer-reference"><summary>查看批注对象</summary><div id="composer-objects"></div></details>
+    <section id="annotation-editor"><p id="annotation-editor-source" class="muted"></p><div id="annotation-reply-target"></div><details class="composer-reference"><summary>查看批注对象</summary><div id="composer-objects"></div></details>
       <form id="annotation-form"><label for="annotation-body">批注正文</label><textarea id="annotation-body" rows="5" maxlength="5000" required placeholder="写下你的问题或看法…"></textarea><div class="annotation-editor-actions"><button class="primary" id="annotation-save">保存批注</button><button id="annotation-cancel" type="button">收起保留</button><button id="annotation-discard" type="button">丢弃草稿</button></div></form>
       <div id="discard-confirm" hidden><p>仅丢弃当前草稿？已发表内容不受影响。</p><button id="discard-yes" type="button">确认丢弃</button><button id="discard-keep" type="button">继续保留</button></div>
       <p id="annotation-status" role="status" aria-live="polite"></p><button id="annotation-conflict" hidden>查看最新内容</button><section id="conflict-review" hidden><h3>服务器上的最新内容</h3><p id="conflict-content"></p><button id="conflict-apply">我已对照，继续修改草稿</button></section>
@@ -71,7 +100,9 @@
   <button id="object-annotate" type="button" class="object-annotate" hidden aria-label="为当前段落或对象新建批注">＋ 批注</button>
   <button id="to-top" aria-label="回到顶部">↑</button>
   {% include 'library/reader-panels.html' %}
-  <dialog id="google-dialog" class="google-dialog" aria-labelledby="google-title"><div class="google-head"><h2 id="google-title">Google 检索</h2><button id="google-close" type="button" aria-label="关闭 Google 检索">✕</button></div>
+  <dialog id="formula-dialog" aria-labelledby="formula-title"><header class="formula-dialog-head"><h2 id="formula-title">公式放大</h2><button type="button" id="formula-close">关闭</button></header><div class="formula-dialog-tools"><div class="formula-mode-switch" role="group" aria-label="公式对照视图"><button id="formula-original-mode" type="button" aria-pressed="false">原图</button><button id="formula-notes-mode" type="button" aria-pressed="true">公式注释</button></div><label for="formula-scale">放大 <input id="formula-scale" type="range" min="100" max="300" step="25" value="100"></label><output id="formula-scale-label" for="formula-scale">100%</output><button type="button" id="formula-help-toggle" aria-expanded="false" aria-controls="formula-notes">符号注释</button><button type="button" id="formula-annotate">标注公式</button></div><p id="formula-status" class="formula-status" role="status"></p><div id="formula-scene" class="formula-scene"><div id="formula-view" class="formula-view" tabindex="0" role="region" aria-label="放大公式，可横向滚动"></div><aside id="formula-symbol-card" class="formula-symbol-card" aria-live="polite" hidden></aside><svg id="formula-connector" class="formula-connector" aria-hidden="true"></svg></div><section id="formula-notes" class="formula-notes" aria-label="公式中文阅读辅助" hidden></section></dialog>
+
+  <dialog id="google-dialog" class="google-dialog" aria-labelledby="google-title"><div class="google-head"><h2 id="google-title">Google 检索</h2><div class="google-head-actions"><button id="google-pin" type="button" aria-pressed="false" aria-describedby="google-pin-help">固定在阅读页</button><button id="google-close" type="button" aria-label="关闭 Google 检索">✕</button></div></div><p id="google-pin-help" class="google-pin-help">仅固定此检索框；Google 结果窗口不能由网页跨应用置顶。</p>
     <form id="google-form"><label for="google-query">检索内容</label><textarea id="google-query" rows="4" maxlength="2000" required></textarea><div class="google-actions"><button class="primary" type="submit">在小窗口检索 ↗</button><a id="google-tab" target="_blank" rel="noopener noreferrer" hidden>新标签页打开 ↗</a></div><p id="google-status" class="muted" role="status" hidden></p></form>
   </dialog>
 </div>

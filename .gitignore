@@ -1,4 +1,6 @@
 .venv/
+.runtime/
+wheels/
 node_modules/
 var/
 backups/

@@ -1,0 +1,9 @@
+<div class="paper-meta">
+  <span class="paper-uploader">上传者：{% include "library/member_identity.html" with member=p.submitter %}</span>
+  {% if p.year %}<span class="paper-year">{{ p.year }}</span>{% endif %}
+  {% if not selected_material_type %}<a class="catalog-tag" href="{{ home_url }}?material_type={{ p.material_type }}">{{ p.get_material_type_display }}</a>{% endif %}
+  {% for t in p.tags.all %}
+    <a class="catalog-tag" href="{{ home_url }}?{% if selected_material_type %}material_type={{ material_type }}&amp;{% endif %}tag={{ t.id }}">{{ t.name }}</a>
+  {% endfor %}
+  {% if not p.tags.all and user.is_staff or not p.tags.all and p.submitter_id == user.id %}<a class="metadata-needed" href="{% url 'paper-metadata' p.id %}">待补充标签</a>{% endif %}
+</div>

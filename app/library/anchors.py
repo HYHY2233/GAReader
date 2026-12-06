@@ -70,7 +70,11 @@ def validate_source(source, revision, manifest, pdf):
     if not isinstance(source,dict): raise AnchorError('缺少原始锚点。')
     if str(source.get('revision_id'))!=str(revision.id): raise AnchorError('批注所属修订不正确。')
     view=source.get('created_view');language=source.get('source_language');kind=source.get('kind')
-    if view not in {'both','zh','en','pdf'} or language not in {'en','zh','shared','und'}:
+    view_languages=manifest.get('view_languages', {'en':'en','zh':'zh'})
+    languages=set(view_languages.values())
+    allowed_views=set(view_languages)|{'pdf'}
+    if len(view_languages)>1: allowed_views.add('both')
+    if view not in allowed_views or language not in languages|{'shared','und'}:
         raise AnchorError('来源视图或语言无效。')
     segments=source.get('segments')
     if not isinstance(segments,list) or not 1<=len(segments)<=MAX_SEGMENTS:
@@ -82,7 +86,7 @@ def validate_source(source, revision, manifest, pdf):
     if view!='pdf':
         if kind not in {'text','object'}: raise AnchorError('HTML 批注类型无效。')
         if kind=='object' and language!='shared':raise AnchorError('对象批注使用共用内容单元。')
-        if kind=='text' and (language not in {'en','zh'} or view in {'en','zh'} and view!=language):
+        if kind=='text' and (language not in languages or view in view_languages and view_languages[view]!=language):
             raise AnchorError('一次只能选择同一种语言的正文。')
         for segment in segments:
             if not isinstance(segment,dict): raise AnchorError('片段无效。')
@@ -117,7 +121,7 @@ def validate_source(source, revision, manifest, pdf):
     else:
         if kind not in {'pdf_text','pdf_page'} or not revision.pdf_sha256 or source.get('pdf_sha256')!=revision.pdf_sha256:
             raise AnchorError('PDF 来源文件不匹配。')
-        if language not in {'en','und'}:raise AnchorError('PDF 原文来源语言无效。')
+        if language not in {manifest.get('source_language','en'),'und'}:raise AnchorError('PDF 原文来源语言无效。')
         if source.get('coordinate_system')!='pdf-user-space': raise AnchorError('PDF 坐标系不正确。')
         if not pdf.get('pages'): raise AnchorError('当前 PDF 无可靠文字／页面索引，暂不能创建定位批注。')
         cleaned.update(pdf_sha256=revision.pdf_sha256,coordinate_system='pdf-user-space',extractor_version=pdf['extractor_version'])
@@ -155,6 +159,9 @@ def project(source, old_manifest, manifest, pdf, view):
 
 def _project_segment(source, old_manifest, manifest, pdf, view):
     targets=[]; same=source['revision_id']==manifest['revision_id']
+    source_language=manifest.get('source_language','en')
+    view_languages=manifest.get('view_languages', {'en':'en','zh':'zh'})
+    visible_languages=set(view_languages.values()) if view=='both' else {view_languages.get(view)}
     is_pdf=source['created_view']=='pdf'
     if is_pdf:
         if source.get('pdf_sha256')!=manifest['pdf_sha256']:
@@ -169,7 +176,7 @@ def _project_segment(source, old_manifest, manifest, pdf, view):
                 continue
             matches=[]
             for rid,rep in manifest['representations'].items():
-                if rep['language']!='en': continue
+                if rep['language']!=source_language: continue
                 positions=occurrences(rep['text'],quote)
                 # Repeated quotations are accepted only when the already-verified PDF range identifies a unit.
                 for pos in positions:
@@ -180,12 +187,13 @@ def _project_segment(source, old_manifest, manifest, pdf, view):
                         matches.append((rid,rep,pos))
             if len(matches)==1:
                 rid,rep,pos=matches[0];unit=manifest['units'][rep['unit_id']]
-                if view in {'both','en'}:
-                    targets.append({'precision':'exact','language':'en','unit_id':unit['id'],
+                if source_language in visible_languages:
+                    targets.append({'precision':'exact','language':source_language,'unit_id':unit['id'],
                         'representation_id':rid,'start':pos,'end':pos+len(quote),'quote':quote,'method':'unique-source-text-context'})
-                if view in {'both','zh'} and any(manifest['representations'][r]['language']=='zh' for r in unit['representations']):
-                    targets.append({'precision':'block','language':'zh','unit_id':unit['id'],'method':'bilingual-unit',
-                                    'reason':'对应段落；原批注来自原版 PDF。'})
+                for language in visible_languages-{source_language}:
+                    if any(manifest['representations'][r]['language']==language for r in unit['representations']):
+                        targets.append({'precision':'block','language':language,'unit_id':unit['id'],'method':'bilingual-unit',
+                                        'reason':'对应段落；原批注来自 PDF。'})
             else:
                 # A multi-paragraph PDF selection can intersect several verified units.
                 # Preserve those blocks, without claiming an exact HTML phrase.
@@ -193,7 +201,7 @@ def _project_segment(source, old_manifest, manifest, pdf, view):
                     ranges=unit.get('pdf',{}).get('fragments',[])
                     if not any(f['page_index']==segment['page_index'] and f['start']<segment['end'] and f['end']>segment['start'] for f in ranges):
                         continue
-                    for language in ('en','zh') if view=='both' else (view,):
+                    for language in visible_languages:
                         if any(manifest['representations'][r]['language']==language for r in unit['representations']):
                             targets.append({'precision':'block','language':language,'unit_id':unit['id'],
                                             'method':'verified-pdf-range-overlap','reason':'原 PDF 选区覆盖此段；没有唯一短语对应。'})
@@ -203,7 +211,7 @@ def _project_segment(source, old_manifest, manifest, pdf, view):
             if not unit:
                 targets.append({'precision':'stale' if not same else 'unmapped','reason':'当前修订没有原内容单元。'});continue
             if source['kind']=='object':
-                if unit['kind']=='note' and view=='en':
+                if unit['kind']=='note' and view=='en' and manifest.get('content_format')!='gareader.article-1.0':
                     targets.append({'precision':'unmapped','reason':'此中文补充说明没有英文原文对应。'});continue
                 old=old_manifest['units'].get(segment['unit_id'],{})
                 if not same and (not old.get('fingerprint') or old.get('fingerprint')!=unit.get('fingerprint')):
@@ -227,7 +235,7 @@ def _project_segment(source, old_manifest, manifest, pdf, view):
             start,end=found
             if view=='pdf':
                 quote_matches=[]
-                if source['source_language']=='en' and rep.get('pdf',{}).get('precision')!='exact':
+                if source['source_language']==source_language and rep.get('pdf',{}).get('precision')!='exact':
                     for page in pdf.get('pages',[]):
                         for pos in occurrences(page['text'],segment['quote']):
                             if context_agrees(page['text'],pos,segment['quote'],rep['text'][max(0,start-40):start],rep['text'][end:end+40]):
@@ -238,7 +246,7 @@ def _project_segment(source, old_manifest, manifest, pdf, view):
                         'quads':quads_for(page,pos,pos+len(segment['quote'])),
                         'method':'unique-source-text-context','reason':'同源原文引用及相邻文字唯一匹配。'})
                     continue
-                if source['source_language']=='en' and rep.get('pdf',{}).get('precision')=='exact':
+                if source['source_language']==source_language and rep.get('pdf',{}).get('precision')=='exact':
                     remaining_start,remaining_end=start,end; consumed=0
                     for fragment in rep['pdf']['fragments']:
                         length=fragment['end']-fragment['start']
@@ -247,7 +255,7 @@ def _project_segment(source, old_manifest, manifest, pdf, view):
                             page=pdf['pages'][fragment['page_index']]
                             targets.append({'precision':'exact','page_index':fragment['page_index'],
                                 'quads':quads_for(page,fragment['start']+lo,fragment['start']+hi),
-                                'method':'unique-equivalent-english-text','reason':'同源英文文字唯一匹配。'})
+                                'method':'unique-equivalent-source-text','reason':'同源原文文字唯一匹配。'})
                         consumed+=length+1
                 elif unit['pdf']['precision']=='block':
                     targets.extend({'precision':'block','method':unit['pdf']['method'],**f,
@@ -256,14 +264,14 @@ def _project_segment(source, old_manifest, manifest, pdf, view):
                     targets.extend({'precision':'page','page_index':p,'reason':'仅定位到页。'} for p in unit['pdf']['pages'])
                 else: targets.append(unit['pdf'])
                 continue
-            if view in {'both',source['source_language']}:
+            if source['source_language'] in visible_languages:
                 targets.append({'precision':'exact','language':source['source_language'],'unit_id':unit['id'],
                     'representation_id':rep['id'],'start':start,'end':end,'quote':segment['quote'],
                     'method':'source-text' if same else 'unique-quote-context'})
-            other='en' if source['source_language']=='zh' else 'zh'
-            if view in {'both',other} and any(manifest['representations'][r]['language']==other for r in unit['representations']):
-                targets.append({'precision':'block','language':other,'unit_id':unit['id'],'method':'bilingual-unit',
-                                'reason':'对应段落；原批注来自'+('中文' if other=='en' else '英文')+'。'})
+            for other in visible_languages-{source['source_language']}:
+                if any(manifest['representations'][r]['language']==other for r in unit['representations']):
+                    targets.append({'precision':'block','language':other,'unit_id':unit['id'],'method':'bilingual-unit',
+                                    'reason':'对应段落；原批注来自另一语言版本。'})
     if not targets: targets=[{'precision':'unmapped','reason':'当前视图未定位；可返回来源查看。'}]
     unique=[];seen=set()
     for target in targets:

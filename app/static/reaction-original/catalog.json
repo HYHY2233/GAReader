@@ -1,0 +1,536 @@
+{
+  "quick": [
+    "👍",
+    "❤️",
+    "👏",
+    "🤔",
+    "🎉"
+  ],
+  "items": [
+    {
+      "emoji": "❤️",
+      "label": "喜欢",
+      "keywords": "Red Heart",
+      "icon": "u-2764/static-icon.webp",
+      "motion": "u-2764"
+    },
+    {
+      "emoji": "👍",
+      "label": "赞同",
+      "keywords": "Thumbs Up",
+      "icon": "u-1f44d/static-icon.webp",
+      "motion": "u-1f44d"
+    },
+    {
+      "emoji": "👎",
+      "label": "倒彩",
+      "keywords": "Thumbs Down",
+      "icon": "u-1f44e/static-icon.webp",
+      "motion": "u-1f44e"
+    },
+    {
+      "emoji": "🔥",
+      "label": "火焰",
+      "keywords": "Fire",
+      "icon": "u-1f525/static-icon.webp",
+      "motion": "u-1f525"
+    },
+    {
+      "emoji": "🥰",
+      "label": "喜欢",
+      "keywords": "Smiling Face with Hearts",
+      "icon": "u-1f970/static-icon.webp",
+      "motion": "u-1f970"
+    },
+    {
+      "emoji": "👏",
+      "label": "精彩",
+      "keywords": "Clapping Hands",
+      "icon": "u-1f44f/static-icon.webp",
+      "motion": "u-1f44f"
+    },
+    {
+      "emoji": "😁",
+      "label": "咧嘴笑",
+      "keywords": "Beaming Face",
+      "icon": "u-1f601/static-icon.webp",
+      "motion": "u-1f601"
+    },
+    {
+      "emoji": "🤔",
+      "label": "思考",
+      "keywords": "Thinking Face",
+      "icon": "u-1f914/static-icon.webp",
+      "motion": "u-1f914"
+    },
+    {
+      "emoji": "🤯",
+      "label": "炸脑",
+      "keywords": "Exploding Head",
+      "icon": "mind-blown/static-icon.webp",
+      "motion": "mind-blown"
+    },
+    {
+      "emoji": "😱",
+      "label": "尖叫",
+      "keywords": "Screaming Face",
+      "icon": "u-1f631/static-icon.webp",
+      "motion": "u-1f631"
+    },
+    {
+      "emoji": "🤬",
+      "label": "爆粗口",
+      "keywords": "Face with Symbols on Mouth",
+      "icon": "swear/static-icon.webp",
+      "motion": "swear"
+    },
+    {
+      "emoji": "😢",
+      "label": "难过",
+      "keywords": "Crying Face",
+      "icon": "u-1f622/static-icon.webp",
+      "motion": "u-1f622"
+    },
+    {
+      "emoji": "🎉",
+      "label": "庆祝",
+      "keywords": "Party Popper",
+      "icon": "u-1f389/static-icon.webp",
+      "motion": "u-1f389"
+    },
+    {
+      "emoji": "🤩",
+      "label": "星星眼",
+      "keywords": "Star-Struck",
+      "icon": "u-1f929/static-icon.webp",
+      "motion": "u-1f929"
+    },
+    {
+      "emoji": "🤮",
+      "label": "吐了",
+      "keywords": "Face Vomiting",
+      "icon": "vomit/static-icon.webp",
+      "motion": "vomit"
+    },
+    {
+      "emoji": "💩",
+      "label": "狗屎",
+      "keywords": "Pile of Poo",
+      "icon": "poop/static-icon.webp",
+      "motion": "poop"
+    },
+    {
+      "emoji": "🙏",
+      "label": "拜托",
+      "keywords": "Folded Hands",
+      "icon": "u-1f64f/static-icon.webp",
+      "motion": "u-1f64f"
+    },
+    {
+      "emoji": "👌",
+      "label": "没问题",
+      "keywords": "Okay",
+      "icon": "u-1f44c/static-icon.webp",
+      "motion": "u-1f44c"
+    },
+    {
+      "emoji": "🕊",
+      "label": "鸽子",
+      "keywords": "Dove of Peace",
+      "icon": "u-1f54a/static-icon.webp",
+      "motion": "u-1f54a"
+    },
+    {
+      "emoji": "🤡",
+      "label": "小丑",
+      "keywords": "Clown Face",
+      "icon": "clown/static-icon.webp",
+      "motion": "clown"
+    },
+    {
+      "emoji": "🥱",
+      "label": "无聊",
+      "keywords": "Yawning Face",
+      "icon": "yawn/static-icon.webp",
+      "motion": "yawn"
+    },
+    {
+      "emoji": "🥴",
+      "label": "晕乎乎",
+      "keywords": "Woozy Face",
+      "icon": "u-1f974/static-icon.webp",
+      "motion": "u-1f974"
+    },
+    {
+      "emoji": "😍",
+      "label": "花痴",
+      "keywords": "Smiling Face with Heart Eyes",
+      "icon": "u-1f60d/static-icon.webp",
+      "motion": "u-1f60d"
+    },
+    {
+      "emoji": "🐳",
+      "label": "鲸鱼",
+      "keywords": "Whale",
+      "icon": "u-1f433/static-icon.webp",
+      "motion": "u-1f433"
+    },
+    {
+      "emoji": "❤‍🔥",
+      "label": "燃烧的心",
+      "keywords": "Heart on Fire",
+      "icon": "u-2764-200d-1f525/static-icon.webp",
+      "motion": "u-2764-200d-1f525"
+    },
+    {
+      "emoji": "🌚",
+      "label": "黑月",
+      "keywords": "New Moon Face",
+      "icon": "new-moon/static-icon.webp",
+      "motion": "new-moon"
+    },
+    {
+      "emoji": "🌭",
+      "label": "热狗",
+      "keywords": "Hot Dog",
+      "icon": "u-1f32d/static-icon.webp",
+      "motion": "u-1f32d"
+    },
+    {
+      "emoji": "💯",
+      "label": "满分",
+      "keywords": "Hundred Points",
+      "icon": "u-1f4af/static-icon.webp",
+      "motion": "u-1f4af"
+    },
+    {
+      "emoji": "🤣",
+      "label": "笑翻",
+      "keywords": "Rolling on the Floor Laughing",
+      "icon": "u-1f923/static-icon.webp",
+      "motion": "u-1f923"
+    },
+    {
+      "emoji": "⚡",
+      "label": "闪电",
+      "keywords": "High Voltage",
+      "icon": "u-26a1/static-icon.webp",
+      "motion": "u-26a1"
+    },
+    {
+      "emoji": "🍌",
+      "label": "香蕉",
+      "keywords": "Banana",
+      "icon": "u-1f34c/static-icon.webp",
+      "motion": "u-1f34c"
+    },
+    {
+      "emoji": "🏆",
+      "label": "奖杯",
+      "keywords": "Trophy",
+      "icon": "u-1f3c6/static-icon.webp",
+      "motion": "u-1f3c6"
+    },
+    {
+      "emoji": "💔",
+      "label": "心碎",
+      "keywords": "Broken Heart",
+      "icon": "u-1f494/static-icon.webp",
+      "motion": "u-1f494",
+      "button_icon": {
+        "path": "u-1f494/center-icon.webp",
+        "duration": 1.0
+      }
+    },
+    {
+      "emoji": "🤨",
+      "label": "挑眉",
+      "keywords": "Face With Raised Eyebrow",
+      "icon": "u-1f928/static-icon.webp",
+      "motion": "u-1f928"
+    },
+    {
+      "emoji": "😐",
+      "label": "面无表情",
+      "keywords": "Neutral Face",
+      "icon": "u-1f610/static-icon.webp",
+      "motion": "u-1f610"
+    },
+    {
+      "emoji": "🍓",
+      "label": "草莓",
+      "keywords": "Strawberry",
+      "icon": "u-1f353/static-icon.webp",
+      "motion": "u-1f353"
+    },
+    {
+      "emoji": "🍾",
+      "label": "开香槟",
+      "keywords": "Champagne",
+      "icon": "u-1f37e/static-icon.webp",
+      "motion": "u-1f37e"
+    },
+    {
+      "emoji": "💋",
+      "label": "亲吻",
+      "keywords": "Kiss Mark",
+      "icon": "u-1f48b/static-icon.webp",
+      "motion": "u-1f48b"
+    },
+    {
+      "emoji": "🖕",
+      "label": "中指",
+      "keywords": "Middle Finger",
+      "icon": "middle-finger/static-icon.webp",
+      "motion": "middle-finger"
+    },
+    {
+      "emoji": "😈",
+      "label": "小恶魔",
+      "keywords": "Smiling Face with Horns",
+      "icon": "u-1f608/static-icon.webp",
+      "motion": "u-1f608"
+    },
+    {
+      "emoji": "😴",
+      "label": "睡着了",
+      "keywords": "Sleeping",
+      "icon": "u-1f634/static-icon.webp",
+      "motion": "u-1f634"
+    },
+    {
+      "emoji": "😭",
+      "label": "大哭",
+      "keywords": "Loudly Crying Face",
+      "icon": "u-1f62d/static-icon.webp",
+      "motion": "u-1f62d"
+    },
+    {
+      "emoji": "🤓",
+      "label": "书呆子",
+      "keywords": "Nerd Face",
+      "icon": "u-1f913/static-icon.webp",
+      "motion": "u-1f913"
+    },
+    {
+      "emoji": "👻",
+      "label": "幽灵",
+      "keywords": "Ghost",
+      "icon": "u-1f47b/static-icon.webp",
+      "motion": "u-1f47b"
+    },
+    {
+      "emoji": "👨‍💻",
+      "label": "程序员",
+      "keywords": "Man Technologist",
+      "icon": "u-1f468-200d-1f4bb/static-icon.webp",
+      "motion": "u-1f468-200d-1f4bb"
+    },
+    {
+      "emoji": "👀",
+      "label": "围观",
+      "keywords": "Eyes",
+      "icon": "eyes/static-icon.webp",
+      "motion": "eyes",
+      "button_icon": {
+        "path": "eyes/center-icon.webp",
+        "duration": 1.0
+      }
+    },
+    {
+      "emoji": "🎃",
+      "label": "南瓜灯",
+      "keywords": "Jack-O-Lantern",
+      "icon": "u-1f383/static-icon.webp",
+      "motion": "u-1f383"
+    },
+    {
+      "emoji": "🙈",
+      "label": "捂眼",
+      "keywords": "See-No-Evil Monkey",
+      "icon": "u-1f648/static-icon.webp",
+      "motion": "u-1f648"
+    },
+    {
+      "emoji": "😇",
+      "label": "天使",
+      "keywords": "Smiling Face with Halo",
+      "icon": "u-1f607/static-icon.webp",
+      "motion": "u-1f607"
+    },
+    {
+      "emoji": "😨",
+      "label": "害怕",
+      "keywords": "Fearful Face",
+      "icon": "u-1f628/static-icon.webp",
+      "motion": "u-1f628"
+    },
+    {
+      "emoji": "🤝",
+      "label": "握手",
+      "keywords": "Handshake",
+      "icon": "u-1f91d/static-icon.webp",
+      "motion": "u-1f91d"
+    },
+    {
+      "emoji": "✍",
+      "label": "写字",
+      "keywords": "Writing Hand",
+      "icon": "u-270d/static-icon.webp",
+      "motion": "u-270d"
+    },
+    {
+      "emoji": "🤗",
+      "label": "拥抱",
+      "keywords": "Hugging face",
+      "icon": "u-1f917/static-icon.webp",
+      "motion": "u-1f917"
+    },
+    {
+      "emoji": "🫡",
+      "label": "敬礼",
+      "keywords": "Saluting face",
+      "icon": "u-1fae1/static-icon.webp",
+      "motion": "u-1fae1"
+    },
+    {
+      "emoji": "🎅",
+      "label": "圣诞老人",
+      "keywords": "Santa Claus",
+      "icon": "u-1f385/static-icon.webp",
+      "motion": "u-1f385"
+    },
+    {
+      "emoji": "🎄",
+      "label": "圣诞树",
+      "keywords": "Christmas Tree",
+      "icon": "u-1f384/static-icon.webp",
+      "motion": "u-1f384"
+    },
+    {
+      "emoji": "☃",
+      "label": "雪人",
+      "keywords": "Snowman",
+      "icon": "u-2603/static-icon.webp",
+      "motion": "u-2603"
+    },
+    {
+      "emoji": "💅",
+      "label": "美甲",
+      "keywords": "Nail Polish",
+      "icon": "u-1f485/static-icon.webp",
+      "motion": "u-1f485"
+    },
+    {
+      "emoji": "🤪",
+      "label": "鬼脸",
+      "keywords": "Zany Face",
+      "icon": "u-1f92a/static-icon.webp",
+      "motion": "u-1f92a"
+    },
+    {
+      "emoji": "🗿",
+      "label": "石像",
+      "keywords": "Moai",
+      "icon": "moai/static-icon.webp",
+      "motion": "moai"
+    },
+    {
+      "emoji": "🆒",
+      "label": "很酷",
+      "keywords": "Cool Button",
+      "icon": "u-1f192/static-icon.webp",
+      "motion": "u-1f192"
+    },
+    {
+      "emoji": "💘",
+      "label": "爱神之箭",
+      "keywords": "Heart with Arrow",
+      "icon": "u-1f498/static-icon.webp",
+      "motion": "u-1f498"
+    },
+    {
+      "emoji": "🙉",
+      "label": "捂耳",
+      "keywords": "Hear-No-Evil Monkey",
+      "icon": "u-1f649/static-icon.webp",
+      "motion": "u-1f649"
+    },
+    {
+      "emoji": "🦄",
+      "label": "独角兽",
+      "keywords": "Unicorn",
+      "icon": "u-1f984/static-icon.webp",
+      "motion": "u-1f984"
+    },
+    {
+      "emoji": "😘",
+      "label": "飞吻",
+      "keywords": "Face Blowing a Kiss",
+      "icon": "u-1f618/static-icon.webp",
+      "motion": "u-1f618"
+    },
+    {
+      "emoji": "💊",
+      "label": "药丸",
+      "keywords": "Pill",
+      "icon": "u-1f48a/static-icon.webp",
+      "motion": "u-1f48a"
+    },
+    {
+      "emoji": "🙊",
+      "label": "捂嘴",
+      "keywords": "Speak-No-Evil Monkey",
+      "icon": "u-1f64a/static-icon.webp",
+      "motion": "u-1f64a"
+    },
+    {
+      "emoji": "😎",
+      "label": "墨镜",
+      "keywords": "Smiling Face with Sunglasses",
+      "icon": "u-1f60e/static-icon.webp",
+      "motion": "u-1f60e"
+    },
+    {
+      "emoji": "👾",
+      "label": "外星怪兽",
+      "keywords": "Alien Monster",
+      "icon": "u-1f47e/static-icon.webp",
+      "motion": "u-1f47e"
+    },
+    {
+      "emoji": "🤷‍♂",
+      "label": "男生摊手",
+      "keywords": "Shrugging Man",
+      "icon": "u-1f937-200d-2642/static-icon.webp",
+      "motion": "u-1f937-200d-2642"
+    },
+    {
+      "emoji": "🤷",
+      "label": "摊手",
+      "keywords": "Shrugging Person",
+      "icon": "u-1f937/static-icon.webp",
+      "motion": "u-1f937"
+    },
+    {
+      "emoji": "🤷‍♀",
+      "label": "女生摊手",
+      "keywords": "Shrugging Woman",
+      "icon": "u-1f937-200d-2640/static-icon.webp",
+      "motion": "u-1f937-200d-2640"
+    },
+    {
+      "emoji": "😡",
+      "label": "怒了",
+      "keywords": "Rage",
+      "icon": "u-1f621/static-icon.webp",
+      "motion": "u-1f621"
+    },
+    {
+      "emoji": "tieba-huaji",
+      "label": "贴吧滑稽",
+      "keywords": "百度贴吧 斜眼笑 huaji",
+      "icon": "tieba-huaji.png"
+    }
+  ]
+}

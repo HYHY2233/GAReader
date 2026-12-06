@@ -1,0 +1,123 @@
+{
+  "format": "gareader.tag-vocabulary",
+  "version": "2026.10.1",
+  "max_tags": 5,
+  "selection_rule": "选 0—5 个与论文实质相关的标签；对象/方法/主题互补，不选泛泛无关词。候选可扩展；不强迫选标签；同义词只选稳定 ID 一次。",
+  "tags": [
+    {
+      "id": "chemical-engineering",
+      "name": "化工",
+      "kind": "theme",
+      "aliases": [
+        "chemical engineering"
+      ]
+    },
+    {
+      "id": "reaction-engineering",
+      "name": "反应工程",
+      "kind": "theme",
+      "aliases": [
+        "reaction engineering",
+        "chemical reaction engineering"
+      ]
+    },
+    {
+      "id": "catalysis",
+      "name": "催化",
+      "kind": "theme",
+      "aliases": [
+        "catalysis",
+        "catalyst"
+      ]
+    },
+    {
+      "id": "ammonia",
+      "name": "合成氨",
+      "kind": "object",
+      "aliases": [
+        "ammonia synthesis"
+      ]
+    },
+    {
+      "id": "hydrogen-production",
+      "name": "制氢/电解水",
+      "kind": "object",
+      "aliases": [
+        "hydrogen production",
+        "water electrolysis",
+        "electrolysis"
+      ]
+    },
+    {
+      "id": "hydrogen-storage",
+      "name": "氢储运",
+      "kind": "object",
+      "aliases": [
+        "hydrogen storage",
+        "hydrogen transport"
+      ]
+    },
+    {
+      "id": "process-simulation",
+      "name": "过程模拟",
+      "kind": "method",
+      "aliases": [
+        "process simulation",
+        "process modeling"
+      ]
+    },
+    {
+      "id": "cfd",
+      "name": "CFD",
+      "kind": "method",
+      "aliases": [
+        "computational fluid dynamics"
+      ]
+    },
+    {
+      "id": "heat-mass-transfer",
+      "name": "传热传质",
+      "kind": "theme",
+      "aliases": [
+        "heat transfer",
+        "mass transfer",
+        "heat and mass transfer"
+      ]
+    },
+    {
+      "id": "separation",
+      "name": "分离",
+      "kind": "theme",
+      "aliases": [
+        "separation",
+        "separations"
+      ]
+    },
+    {
+      "id": "thermodynamics",
+      "name": "热力学",
+      "kind": "theme",
+      "aliases": [
+        "thermodynamics"
+      ]
+    },
+    {
+      "id": "control-optimization",
+      "name": "控制优化",
+      "kind": "method",
+      "aliases": [
+        "control and optimization",
+        "process control",
+        "optimization"
+      ]
+    },
+    {
+      "id": "energy",
+      "name": "能源",
+      "kind": "theme",
+      "aliases": [
+        "energy"
+      ]
+    }
+  ]
+}

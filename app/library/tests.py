@@ -175,7 +175,7 @@ class UploadTests(TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.override=override_settings(DATA_DIR=Path(self.temp.name));self.override.enable();self.addCleanup(self.override.disable)
-        self.user=User.objects.create_user('uploader');self.other=User.objects.create_user('other')
+        self.user=User.objects.create_user('uploader',password=secrets.token_urlsafe(20));self.other=User.objects.create_user('other')
         self.client.force_login(self.user);self.category=Category.objects.create(name='仿真');self.tag=Tag.objects.create(name='验收标签')
     def upload(self,text=MINI):return self.client.post('/upload/',{'html':SimpleUploadedFile('paper.html',text.encode(),'text/html'),'categories':[self.category.id],'tags':[self.tag.id]})
     def test_upload_preview_publish_duplicate_and_download_auth(self):

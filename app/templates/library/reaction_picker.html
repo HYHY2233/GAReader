@@ -1,0 +1,9 @@
+<dialog id="reaction-picker" aria-labelledby="reaction-picker-title">
+  <header class="reaction-picker-header">
+    <h2 id="reaction-picker-title">选择表情</h2>
+    <form method="dialog"><button type="submit" aria-label="关闭表情选择器">×</button></form>
+  </header>
+  <input type="search" placeholder="搜索表情名称或 Emoji" aria-label="搜索表情" autocomplete="off" autofocus>
+  <p class="muted" data-reaction-empty role="status" hidden>没有找到匹配的表情。</p>
+  <div class="reaction-picker-grid" aria-label="原版表情"></div>
+</dialog>

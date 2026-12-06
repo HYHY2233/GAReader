@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
-from .models import Tag, Category, Paper, Comment, Rating, AnnotationAnchor
+from .models import Tag, Category, MaterialType, Paper, Comment, Rating, AnnotationAnchor
 from .forms import MetadataForm
 from .tests import UploadTests, make_paper
 
@@ -25,7 +25,7 @@ class TagWorkflowTests(TestCase):
             form=MetadataForm({**good,'tags':ids});self.assertFalse(form.is_valid());self.assertIn('tags',form.errors)
         tags[0].active=False;tags[0].save()
         self.assertFalse(MetadataForm(good).is_valid())
-        self.assertFalse(MetadataForm({'tags':[tags[1].pk]}).is_valid())
+        self.assertTrue(MetadataForm({'tags':[tags[1].pk]}).is_valid())
     def test_direct_upload_missing_tags_and_preview_revalidation_metadata(self):
         from django.core.files.uploadedfile import SimpleUploadedFile
         from .tests import MINI
@@ -44,22 +44,74 @@ class TagWorkflowTests(TestCase):
         staged=self.upload()['Location'];self.client.post(staged,{'confirm':'yes'})
         paper=Paper.objects.get();before=(paper.created_at,paper.raw_hash,paper.content_hash,paper.current_revision_id,paper.revisions.count())
         tag=Tag.objects.create(name='第二个标签');category=Category.objects.create(name='另一个大类')
-        response=self.client.post(f'/papers/{paper.pk}/metadata/',{'tags':[tag.pk],'categories':[category.pk],'title_zh':'更新中文题名'})
+        response=self.client.post(f'/papers/{paper.pk}/metadata/',{'tags':[tag.pk],'categories':[category.pk],
+            'category_version':paper.category_version,'title_zh':'更新中文题名'})
         self.assertEqual(response.status_code,302);paper.refresh_from_db()
         self.assertEqual(before,(paper.created_at,paper.raw_hash,paper.content_hash,paper.current_revision_id,paper.revisions.count()))
         self.client.force_login(self.other);self.assertEqual(self.client.get(f'/papers/{paper.pk}/metadata/').status_code,404)
-    def test_expanded_home_empty_sections_flat_filters_and_independent_scores(self):
+    def test_home_lists_topics_for_the_current_material_type(self):
         p=make_paper();q=make_paper('另一篇');empty=Category.objects.create(name='空类',sort_order=-1)
-        p.categories.add(self.category);q.categories.add(self.category);p.tags.add(self.tag)
+        manual_topic=Category.objects.create(name='软件工作流')
+        q.material_type=MaterialType.SOFTWARE_MANUAL;q.save(update_fields=['material_type'])
+        p.categories.add(self.category);q.categories.add(manual_topic);p.tags.add(self.tag)
         t=Tag.objects.create(name='另标签');p.tags.add(t)
         Rating.objects.create(paper=p,user=self.user,dimension='interesting',value=5)
         Rating.objects.create(paper=p,user=self.other,dimension='interesting',value=3)
-        response=self.client.get('/');self.assertEqual(response.context['total'],2)
-        self.assertIsNone(response.context['page']);self.assertEqual(response.context['sections'][0]['category'],empty)
-        self.assertContains(response,'暂无论文');self.assertNotContains(response,'role="tab"')
-        for params in [{'tag':self.tag.pk},{'category':self.category.pk,'q':p.title_zh,'sort':'interesting'}]:
+        response=self.client.get('/');self.assertEqual(response.context['total'],1)
+        self.assertIsNone(response.context['page'])
+        self.assertEqual([tab['name'] for tab in response.context['material_tabs']],
+                         ['论文','规范标准','软件说明手册','原理图','其它文章'])
+        self.assertEqual([tab['count'] for tab in response.context['material_tabs']],[1,0,1,0,0])
+        self.assertEqual([section['name'] for section in response.context['sections']],
+                         [self.category.name])
+        self.assertEqual(list(response.context['recent']),[p])
+        self.assertNotContains(response,empty.name)
+        self.assertNotContains(response,manual_topic.name)
+        for params in [{'tag':self.tag.pk},{'category':self.category.pk,'q':p.title_zh,'sort':'interesting'},
+                       {'category':self.category.pk,'material_type':'paper'}]:
             page=self.client.get('/',params).context['page'];self.assertEqual(len(page),1)
             self.assertEqual((page[0].interesting_avg,page[0].interesting_count),(4,2))
+        q.tags.add(self.tag)
+        manuals = self.client.get('/',{'material_type':'software_manual'})
+        self.assertIsNone(manuals.context['page'])
+        self.assertEqual(list(manuals.context['recent']),[q])
+        self.assertEqual([section['name'] for section in manuals.context['sections']], [manual_topic.name])
+        self.assertEqual(list(manuals.context['sections'][0]['papers']),[q])
+        self.assertNotContains(manuals,self.category.name)
+        scoped = self.client.get('/',{'material_type':'software_manual','category':manual_topic.pk,'tag':self.tag.pk})
+        self.assertEqual(list(scoped.context['page']),[q])
+        self.assertEqual(list(scoped.context['categories']),[manual_topic])
+        self.assertNotContains(scoped,empty.name)
+        self.assertNotContains(scoped,'未分类（0）')
+        cross_type = self.client.get('/',{'material_type':'paper','category':manual_topic.pk})
+        self.assertEqual(list(cross_type.context['page']),[])
+        self.assertEqual(cross_type.context['selected_category'],manual_topic)
+        self.assertContains(cross_type,
+                            f'<option value="{manual_topic.pk}" selected>{manual_topic.name}（0）</option>', html=True)
+        for kind in ('specification','schematic','other'):
+            with self.subTest(kind=kind):
+                empty_tab = self.client.get('/',{'material_type':kind})
+                self.assertEqual(empty_tab.context['sections'],[])
+                self.assertContains(empty_tab,'暂无资料')
+        self.assertCountEqual(self.client.get('/',{'tag':self.tag.pk}).context['page'],[p,q])
+        q.categories.add(self.category)
+        shared = self.client.get('/',{'material_type':'software_manual'})
+        self.assertEqual([section['name'] for section in shared.context['sections']], [self.category.name,manual_topic.name])
+
+    def test_owner_can_move_material_without_changing_topics_or_revision(self):
+        staged=self.upload()['Location'];self.client.post(staged,{'confirm':'yes'})
+        paper=Paper.objects.get()
+        original_revision=paper.current_revision_id
+        url=f'/papers/{paper.pk}/metadata/'
+        self.assertEqual(self.client.post(url,{'material_type':'custom','tags':[self.tag.pk]}).status_code,200)
+        paper.refresh_from_db()
+        self.assertEqual(paper.material_type,MaterialType.PAPER)
+        self.assertEqual(self.client.post(url,{'material_type':'schematic','tags':[self.tag.pk]}).status_code,302)
+        self.assertEqual(self.client.post(url,{'title_zh':'新题名','tags':[self.tag.pk]}).status_code,302)
+        paper.refresh_from_db()
+        self.assertEqual(paper.material_type,MaterialType.SCHEMATIC)
+        self.assertEqual(paper.current_revision_id,original_revision)
+        self.assertEqual(list(paper.categories.all()),[self.category])
     def test_admin_merge_preserves_records_and_deactivation(self):
         from .admin import TagAdmin
         from django.contrib.admin.sites import AdminSite
@@ -98,7 +150,8 @@ class TagWorkflowTests(TestCase):
         initialize_vocabulary(new_install=False);tag.refresh_from_db();self.assertFalse(tag.active)
 
     def test_empty_vocabulary_link_is_only_offered_to_admin(self):
+        metadata_url=self.upload()['Location']+'metadata/'
         Tag.objects.update(active=False)
-        self.assertContains(self.client.get('/upload/'),'请联系管理员')
+        self.assertContains(self.client.get(metadata_url),'请联系管理员')
         self.user.is_staff=True;self.user.is_superuser=True;self.user.save()
-        self.assertContains(self.client.get('/upload/'),'/admin/library/tag/?active__exact=0')
+        self.assertContains(self.client.get(metadata_url),'/admin/library/tag/?active__exact=0')

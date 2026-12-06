@@ -1,9 +1,10 @@
-{% extends 'base.html' %}{% block content %}<main class="form-sheet"><a href="{{ back }}">← 返回{% if staged %}预览{% else %}论文{% endif %}</a>
-<h1>{% if staged %}修改发布信息{% else %}修改论文信息{% endif %}</h1>
-<p class="muted">{% if staged %}文件已保留，无需重新上传。{% else %}修改分类和标签不会改变论文内容或已有批注。{% endif %}</p>
+{% extends 'base.html' %}{% block content %}<main class="form-sheet"><a href="{{ back }}">← 返回{% if staged %}预览{% else %}资料{% endif %}</a>
+<h1>{% if staged %}修改发布信息{% else %}修改资料信息{% endif %}</h1>
+<p class="muted">{% if staged %}文件已保留，可直接修改发布信息。{% else %}在此调整资料大类、主题分类和标签。{% endif %}</p>
 <form method="post">{% csrf_token %}{{ form.non_field_errors }}
-<fieldset><legend>{{ form.categories.label }}</legend>{{ form.categories }}{{ form.categories.errors }}</fieldset>
+{% if form.material_type %}<p>{{ form.material_type.label_tag }}{{ form.material_type }}{{ form.material_type.errors }}</p>{% endif %}
+{% include 'library/category_field.html' %}
 {% include 'library/tag_field.html' %}
 {% if form.inactive_tags %}<fieldset class="historical-tags"><legend>历史停用标签</legend><p>这些标签会继续保留。只有勾选下列词条，保存时才会移除；新标签与保留的历史标签合计最多5个。</p>{{ form.remove_inactive_tags }}{{ form.remove_inactive_tags.errors }}</fieldset>{% endif %}
-{% for field in form %}{% if field.name != 'categories' and field.name != 'tags' and field.name != 'remove_inactive_tags' %}<p>{{ field.label_tag }}{{ field }}{{ field.errors }}</p>{% endif %}{% endfor %}
+{% for field in form %}{% if field.name != 'categories' and field.name != 'tags' and field.name != 'remove_inactive_tags' and field.name != 'material_type' %}{% if field.is_hidden %}{{ field }}{{ field.errors }}{% else %}<p>{{ field.label_tag }}{{ field }}{{ field.errors }}</p>{% endif %}{% endif %}{% endfor %}
 <button class="primary">保存{% if staged %}并返回预览{% endif %}</button></form></main>{% endblock %}

@@ -1,0 +1,50 @@
+{
+  "collected_at": "2026-10-20T09:51:30.950812+00:00",
+  "code_commit": "64e9ee7958e8f1036afbf0340b800b026ed8ad94",
+  "base_commit": "a7b2adaf0756d41e29e7775f2a26559134013536",
+  "formal_build": "v5-9650ae5d6908",
+  "environment": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.6",
+    "node": "v24.16.0"
+  },
+  "evidence_scope": "Real isolated runs on 2026-10-20; earlier workflow/regression runs occurred during implementation. Final backend, native specimens, main browser, keyboard and formal upgrade cover the final source. Browser DOM mocks are reported separately.",
+  "not_included": [
+    "passwords",
+    "keys",
+    "database rows",
+    "sessions",
+    "backups",
+    "staging",
+    "failed-run screenshots"
+  ],
+  "files": {
+    "active-390.png": "36389471388e2a477cecc77c2eabc7c285997145de49728bd210551be8c3ffad",
+    "backend-final.txt": "a9d99975ff91f4457af13e82b68e357f1bd6a2aeb9c689070890565e8063af31",
+    "browser-report.json": "d55056d4d45247cca9f02f630de8644457a7dbb36051e3322d1f161399027d91",
+    "chinese-1366-light.png": "c56f5121d99c2f375b0b5d22fd155300df1310a0404be8093157e3c7fed35573",
+    "chinese-390-light.png": "9658f133c53ccd86cd71dec3b6e6e6ce1bb2a8fc912a030bb81793ecc937b2ce",
+    "deploy-check.txt": "f8a5d9fb32abd71e5a3edacb47179e7c56f6c699e776593dfeed333fd6c90445",
+    "extra-flows.json": "c5b86ff29800df8d0d4822fa488d4ffc4a10bbe595c2ff73d685b9774320f64b",
+    "formal-preservation.json": "c1abcaf86a21439242509f3e11f36285a9fbd0cf7d91efdd21cb2471ba1fce36",
+    "formal-runtime.json": "84f1279698045fd1907001d2121f73254cb347303902cc1859bc2f346cdef946",
+    "full-restore.json": "51e02ae37ac5038fdc848eb3b252dccd21f333c555d0fd8074aae98565a2ce6f",
+    "keyboard.json": "9f064da8d772075bbd0a20b97753503de9cc1d9539216a90df2ac5cf79d13601",
+    "migration.json": "4990c3cdb5266e1404dd19a9660f770b4e151c1ae9c566314a0e1aee8f0f7242",
+    "mixed-1366-both.png": "00f934ee682d7e817729b8bcaeea80a2b66f6ececa1b48c5c8fbfd2978516416",
+    "mixed-1366-zh.png": "eb2a8bfa7faaf992ca8f5a4e1267982739d407e24fedf8e67de1e3de3519d242",
+    "native-200-19.png": "60ab14f359b2718e6f16222fb568f5d6eeaa3e577a265aeaf9ff7f912c8bfe13",
+    "native-200-40.png": "7e6a66defe0645249830d2e90d32c1d708451d30781c0d25da80b918e1478937",
+    "native-negative.json": "c6d763a9ffd1d16abd2e2bd168b37a62051862eca2b056025ab909bb79b5582a",
+    "ocr-audit.json": "324ab724912533119e02e27306c2a0df7904611232e59f0385c7ac068baba07d",
+    "parser-isolation.json": "ed517f80b5dba893c5239628978dca2ff610c6e4638f7643e446c666f18397ee",
+    "persistence.json": "3616e192b4a9087060f29af03d6baa8fae95b0b4cb43c165e717b6852ff387f9",
+    "regression-report.json": "0f49f69c7de4d2ad312d601f9e2feefc3c5740f95b637368fdd6c49fd58d1cd7",
+    "restored-browser.json": "5b72ef10c4703a7cc4e0357d397075e48b9dabb22d8e6476079db714681d5217",
+    "rtl-source.png": "197a0db66fa70c569652ac0073df1015234d0c693a2f86ae5e98f30b1696099d",
+    "sample-recheck.json": "9af1a36d1e6f6d7fa0e7504003e8900f6c80ea46d4be1c39ae7e2e655d0d933b",
+    "upload-1366.png": "9bf835e9c9141293572938d3f67bf85231dad41aee16ed86bb8b03a74f780333",
+    "workflow.json": "e4108b1d0c86988830f07d55d3bce904f56b127087df768443f20ac05f7226ac",
+    "zoom-report.json": "dcdb0dd85447d51c3dbf1445291f2f28b52ea979d0ec83c1ba2f7ff1b7ed98fa"
+  }
+}

@@ -1,0 +1,8 @@
+.reaction-bar button{display:inline-flex;align-items:center;gap:4px;min-height:38px;min-width:45px}
+.reaction-bar .fluent-reaction-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex:0 0 24px;vertical-align:middle;isolation:isolate}
+.reaction-bar .fluent-reaction-icon img{display:block;width:24px;height:24px;object-fit:contain;transform-origin:center}
+.reaction-bar .fluent-reaction-icon.reaction-burst{animation:none!important}
+.reaction-bar .fluent-reaction-icon .particle{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:2px;pointer-events:none;opacity:0;z-index:2}
+@media(max-width:700px){.reaction-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,230px)}.reaction-bar button{min-height:44px;min-width:48px}}
+@media(prefers-reduced-motion:reduce){.reaction-bar .fluent-reaction-icon,.reaction-bar .fluent-reaction-icon img{animation:none!important;transition:none!important}}
+:root.reduce-motion .reaction-bar .fluent-reaction-icon,:root.reduce-motion .reaction-bar .fluent-reaction-icon img{animation:none!important;transition:none!important}

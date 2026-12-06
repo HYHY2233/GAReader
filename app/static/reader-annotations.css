@@ -9,3 +9,8 @@
 @media(max-width:700px){.annotation-surface{top:auto;left:8px;right:8px;bottom:var(--keyboard-inset,8px);width:auto;max-width:none;max-height:min(52dvh,calc(var(--available-height,100dvh) - 24px));padding:13px;border-radius:15px 15px 8px 8px}.annotation-surface-head{top:-13px;padding:5px 0}#annotation-overview{width:auto;bottom:8px;max-height:70dvh}.annotation-surface textarea{max-height:22dvh;min-height:75px}.annotation-surface .annotation-editor-actions{gap:5px}.selection-tools button{font-size:12px;padding:6px 8px}}
 
 .paper-tags{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:8px 0 14px;font-size:13px}.paper-tag{padding:3px 9px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}.paper-tag.inactive{border-style:dashed}.annotation-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.annotation-geometry.block{border:0;border-left:2px solid #8b73c2;border-radius:0;background:transparent}
+.annotation-geometry.block.annotation-active,.annotation-geometry.block.annotation-focus,.annotation-geometry.block.annotation-compose{background:#8b73c20d}
+.annotation-geometry.object{border:1px dashed var(--accent);background:transparent}
+.annotation-marker.active{background:var(--soft);border-width:2px}
+.annotation-picker h3{font-size:12px;color:var(--muted);margin:14px 0 6px}

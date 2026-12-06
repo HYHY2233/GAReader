@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 from urllib.parse import urlencode, urlsplit
 
 from django.conf import settings
@@ -57,13 +58,17 @@ def register(request):
     form = RegistrationForm(request.POST if request.method == 'POST' else None)
     if request.method == 'POST':
         try:
-            # Serialize duplicate-name checks and creation on SQLite.
-            with transaction.atomic():
+            # Office registration reserves the name through the authority before taking a local write lock.
+            from .replica import office_registration
+            with (nullcontext() if office_registration() else transaction.atomic()):
                 if form.is_valid():
-                    user = form.save()
+                    from .replica import register_user
+                    user = register_user(form)
                     login(request, user, backend='django.contrib.auth.backends.ModelBackend')
                     request.session.set_expiry(settings.SESSION_COOKIE_AGE)
                     return redirect(destination_after_login(request))
+        except ConnectionError:
+            form.add_error(None, '暂时无法确认登录名，请稍后重试。')
         except IntegrityError:
             form.add_error('username', '这个登录名已被使用，请换一个。')
     return render(request, 'registration/register.html', entry_context(request, form=form))

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% load static %}
+{% block head %}<script src="{% static 'packages.js' %}" defer></script>{% endblock %}
+{% block title %}上传原理图 · GAReader{% endblock %}
+{% block content %}
+<main class="form-sheet">
+  <a href="{% url 'upload' %}">← 重新选择资料类型</a>
+  <h1>上传原理图</h1>
+  <form method="post" enctype="multipart/form-data" data-package-form data-busy-text="正在上传并检查图纸…">
+    {% csrf_token %}{{ form.non_field_errors }}
+    <p>{{ form.source.label_tag }}{{ form.source }}{{ form.source.errors }}
+      <small>支持 HTML、PDF、PNG 和 JPG，每份最多 150 MiB。</small></p>
+    <p>动画原理图请保存为单个 UTF-8 HTML 文件，将脚本、样式和图片嵌入其中。
+      <a href="{% static 'schematic-circulation.html' %}" download="循环水回路.html">下载可编辑的动画示例</a></p>
+    <p>{{ form.title.label_tag }}{{ form.title }}{{ form.title.errors }}</p>
+    <button type="submit" class="primary">上传并发布</button>
+    <p role="status" data-package-status></p>
+  </form>
+</main>
+{% endblock %}

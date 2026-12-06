@@ -8,13 +8,18 @@ DATA_DIR = Path(os.environ.get('PAPER_LIBRARY_DATA', ROOT / 'var')).resolve()
 CONFIG = json.loads((DATA_DIR / 'local.json').read_text(encoding='utf-8'))
 SECRET_KEY = CONFIG['secret_key']
 DEBUG = False
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '[::1]']
+from .network import lan_address
+LAN_ADDRESS = lan_address(CONFIG)
+from .public_origin import load_public_host
+PUBLIC_HOST = load_public_host(DATA_DIR / 'public-entrance.json')
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '[::1]'] + ([LAN_ADDRESS] if LAN_ADDRESS else []) + ([PUBLIC_HOST] if PUBLIC_HOST else [])
+CSRF_TRUSTED_ORIGINS = ['https://' + PUBLIC_HOST] if PUBLIC_HOST else []
 INSTALLED_APPS = ['django.contrib.admin', 'django.contrib.auth', 'django.contrib.contenttypes',
                  'django.contrib.sessions', 'django.contrib.messages', 'django.contrib.staticfiles', 'library']
-MIDDLEWARE = ['django.middleware.security.SecurityMiddleware', 'whitenoise.middleware.WhiteNoiseMiddleware',
+MIDDLEWARE = ['library.public_entrance.PublicEntranceMiddleware', 'django.middleware.security.SecurityMiddleware', 'whitenoise.middleware.WhiteNoiseMiddleware',
               'library.middleware.BoundaryMiddleware', 'django.contrib.sessions.middleware.SessionMiddleware',
               'django.middleware.common.CommonMiddleware', 'django.middleware.csrf.CsrfViewMiddleware',
-              'django.contrib.auth.middleware.AuthenticationMiddleware', 'library.identity.RememberAnonymousIdentityMiddleware',
+              'django.contrib.auth.middleware.AuthenticationMiddleware', 'library.identity.RememberAnonymousIdentityMiddleware', 'library.category_audit.CategoryActorMiddleware',
               'django.contrib.messages.middleware.MessageMiddleware',
               'django.middleware.clickjacking.XFrameOptionsMiddleware']
 ROOT_URLCONF = 'config.urls'
@@ -57,7 +62,7 @@ X_FRAME_OPTIONS = 'DENY'
 # 仅限 loopback HTTP；HTTPS 重定向、HSTS、Secure cookie 在当前本机场景不启用。
 DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
-DATA_UPLOAD_MAX_NUMBER_FILES = 3
+DATA_UPLOAD_MAX_NUMBER_FILES = 5
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 30
 FILE_UPLOAD_HANDLERS = ['library.upload_limits.LimitedUploadHandler',
                         'django.core.files.uploadhandler.TemporaryFileUploadHandler']

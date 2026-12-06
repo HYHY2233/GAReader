@@ -2,5 +2,6 @@
 *.cmd -text
 examples/** -text -diff linguist-vendored
 app/static/pdfjs/** -text -diff linguist-vendored
+docs/v5/** -text
 *.jpg binary
 *.pdf binary

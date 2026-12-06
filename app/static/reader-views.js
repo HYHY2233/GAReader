@@ -9,6 +9,11 @@
   if(!Object.keys(settings).length)try{const old=JSON.parse(localStorage.getItem(`paper-reader:v1:${reader.dataset.user}:${reader.dataset.paper}:${reader.dataset.contentHash}`)||'{}');settings={font:old.font,theme:old.theme,sources:old.sources};}catch{}
   const system=matchMedia('(prefers-color-scheme: dark)');
   const manifest=JSON.parse($('representation-manifest')?.textContent||'null');
+  const viewLanguages=manifest?.view_languages||{en:'en',zh:'zh'},nativeChinese=manifest?.content_mode==='zh_original';
+  const languageForView=value=>viewLanguages[value]||value;
+  const viewForLanguage=value=>Object.keys(viewLanguages).find(key=>viewLanguages[key]===value);
+  const schematic=reader.dataset.contentFormat==='schematic-original';
+  const defaultView=schematic ? (reader.dataset.hasPdf==='true'?'pdf':'zh') : (nativeChinese?'zh':'both');
   let view='both',font=Math.round(Math.min(40,Math.max(12,Number(settings.font)||18))),viewEpoch=0;
   let readyResolve;const ready=new Promise(resolve=>{readyResolve=resolve;});
   const persist=()=>{try{localStorage.setItem(key,JSON.stringify(settings));}catch{}};
@@ -41,14 +46,19 @@
     if(window.GAReaderComposer?.composing){announce('请先完成正在输入的文字。');return;}
     const epoch=++viewEpoch;
     if(!['both','en','zh','pdf'].includes(next))return;
+    if(schematic)next=defaultView;
+    if(nativeChinese&&['both','en'].includes(next))next='zh';
     if(next==='pdf'&&reader.dataset.hasPdf!=='true'){announce('未提供原版 PDF');return;}
+    // A hash describes the entry point, not the reader's current position.
+    const visiblePosition=remember&&restore&&view!=='pdf'&&next!=='pdf'?capturePosition():null;
     if(remember)savePosition();
     view=next;reader.dataset.view=view;
     article.hidden=view==='pdf';$('pdf-reader').hidden=view!=='pdf';$('pdf-controls').hidden=view!=='pdf';$('html-controls').hidden=view==='pdf';
     for(const button of document.querySelectorAll('button[data-view]')){button.classList.toggle('selected',button.dataset.view===view);button.setAttribute('aria-pressed',String(button.dataset.view===view));}
-    $('view-label').textContent={both:'中英对照',en:'英文原文',zh:'中文译文',pdf:'原版 PDF'}[view];
+    $('view-label').textContent=schematic?'原理图':{both:!manifest?.source_label||manifest.source_label==='英文'?'中英对照':'中外文对照',en:manifest?.source_label||'英文原文',zh:nativeChinese?'中文正文':'中文译文',pdf:manifest?.pdf_label||'原版 PDF'}[view];
     appearance();document.dispatchEvent(new CustomEvent('gareader:view',{detail:{view}}));
-    if(restore&&position.unit_id&&!location.hash&&!new URLSearchParams(location.search).has('thread'))requestAnimationFrame(()=>{if(epoch===viewEpoch&&view!=='pdf')document.getElementById(position.unit_id)?.scrollIntoView({block:'start',behavior:'instant'});});
+    if(visiblePosition?.unit_id)restorePosition({...visiblePosition,view},{isCurrent:()=>epoch===viewEpoch});
+    else if(restore&&position.unit_id&&!location.hash&&!new URLSearchParams(location.search).has('thread'))requestAnimationFrame(()=>{if(epoch===viewEpoch&&view!=='pdf')document.getElementById(position.unit_id)?.scrollIntoView({block:'start',behavior:'instant'});});
   }
   function savePosition(){
     if(view==='pdf'){position.pdf_page=window.GAReaderPDF?.currentPage()||0;}
@@ -76,9 +86,16 @@
     const el=document.getElementById(saved.unit_id);if(!el)return;
     let details=el.closest('details');while(details){details.open=true;details=details.parentElement.closest('details');}
     const top=document.querySelector('.readerbar').getBoundingClientRect().bottom+12;
-    window.scrollTo({top:scrollY+el.getBoundingClientRect().top-top-(saved.offset||0),behavior:'instant'});notify();
+    // Flush layout before reading scrollY: browser scroll anchoring may adjust it.
+    const targetTop=el.getBoundingClientRect().top;
+    window.scrollTo({top:scrollY+targetTop-top-(saved.offset||0),behavior:'instant'});notify();
   }
-  const core={reader,article,manifest,settings,position,announce,persist,setView,setFont,sizing,ready,capturePosition,restorePosition,
+  async function sha256Hex(bytes) {
+    if (!window.crypto.subtle) return window.sha256(bytes);
+    const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,'0')).join('');
+  }
+  const core={reader,article,manifest,settings,position,sha256Hex,announce,persist,setView,setFont,sizing,ready,capturePosition,restorePosition,languageForView,viewForLanguage,
     get view(){return view;},get font(){return font;},emitLayout:notify};
   window.GAReader=core;
   $('font-down').addEventListener('click',()=>setFont(font-1));$('font-up').addEventListener('click',()=>setFont(font+1));
@@ -94,7 +111,7 @@
   if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(sizing)).observe(article);
   appearance();
   window.addEventListener('load',()=>{
-    setView(new URLSearchParams(location.search).get('view')||position.view||'both',{remember:false});
+    setView(new URLSearchParams(location.search).get('view')||position.view||defaultView,{remember:false});
     readyResolve();
     if(location.hash&&location.hash!=='#comments'&&location.hash!=='#annotations')setTimeout(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView(),100);
   });

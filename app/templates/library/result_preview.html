@@ -1,0 +1,70 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}预览结果 · GAReader{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'packages.css' %}"><link rel="stylesheet" href="{% static 'standard-paper.css' %}"><script src="{% static 'packages.js' %}" defer></script>{% endblock %}
+{% block content %}
+<main class="package-preview" id="top">
+  <header class="form-sheet package-sheet review-header">
+    <a class="upload-back" href="{% if batch %}{% url 'batch-detail' batch.id %}{% else %}{% url 'upload' %}{% endif %}">← {% if batch %}返回批次{% else %}返回上传{% endif %}</a>
+    <div class="review-title">
+      <h1>{{ preparation.metadata.title_zh|default:'预览结果' }}</h1>
+      <a class="button primary" href="#publish-details">填写发布信息 ↓</a>
+    </div>
+    {% if preparation.validation.warnings %}
+      <details class="upload-secondary">
+        <summary>{{ preparation.validation.warnings|length }} 条内容待核对</summary>
+        {% for warning in preparation.validation.warnings %}
+          <p class="warning">{{ warning.message }}{% if warning.unit_id %}（单元 {{ warning.unit_id }}）{% endif %}{% if warning.page_numbers %} · PDF 第 {{ warning.page_numbers|join:", " }} 页{% elif warning.pages %} · 页索引 {{ warning.pages|join:", " }}{% endif %}</p>
+        {% endfor %}
+      </details>
+    {% endif %}
+    {% if sources or production_records %}
+      <details class="upload-secondary">
+        <summary>原文件与制作记录</summary>
+        <ul>{% for source in sources %}<li>{{ source.display_label }} · {{ source.display_name }}
+          {% if source.media_type == 'application/pdf' %}<a href="{% url 'result-resource' preparation.id source.path %}" target="_blank" rel="noopener">查看 ↗</a>{% endif %}
+          <a href="{% url 'result-resource' preparation.id source.path %}?download=1">下载</a>
+        </li>{% endfor %}</ul>
+        <dl>{% for label,value in production_records %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+      </details>
+    {% endif %}
+  </header>
+
+  <section id="preview-body" class="article preview-article standard-preview" data-mode="{{ preparation.metadata.content_mode }}" aria-labelledby="preview-body-title">
+    <div class="preview-tools"><h2 id="preview-body-title">正文预览</h2></div>
+    {{ body|safe }}
+  </section>
+
+  <section id="publish-details" class="form-sheet package-sheet upload-panel" tabindex="-1"{% if form.errors or error %} data-review-errors{% endif %}>
+    <div class="review-title"><h2>发布信息</h2><a href="#preview-body">返回正文 ↑</a></div>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="{% url 'result-preview' preparation.id %}{% if batch %}?batch={{ batch.id }}{% endif %}" data-metadata-draft data-package-form data-busy-text="正在发布…">
+      {% csrf_token %}{{ form.non_field_errors }}
+      <p>{{ form.title_zh.label_tag }}{{ form.title_zh }}{{ form.title_zh.errors }}</p>
+      {% if form.title_en.is_hidden %}{{ form.title_en }}{% else %}<p>{{ form.title_en.label_tag }}{{ form.title_en }}{{ form.title_en.errors }}</p>{% endif %}
+      {% if not revision_candidates or form.material_type.errors %}<p>{{ form.material_type.label_tag }}{{ form.material_type }}{{ form.material_type.errors }}</p>{% endif %}
+      {% if revision_candidates %}
+        <fieldset><legend>选择要更新的资料</legend><p>这份原文件已入库，发布会更新所选资料。</p>
+          <label for="revision-target">已有资料</label>
+          <select id="revision-target" name="revision_target"><option value="">请选择…</option>{% for candidate in revision_candidates %}<option value="{{ candidate.id }}" {% if form.revision_target.value|stringformat:"s" == candidate.id|stringformat:"s" %}selected{% endif %}>{{ candidate.title_zh }}</option>{% endfor %}</select>{{ form.revision_target.errors }}
+        </fieldset>
+      {% else %}{{ form.revision_target }}{% endif %}
+      <details class="upload-secondary"{% if form.categories.errors or form.tags.errors or legacy_tag_suggestions.summary.review_required %} open{% endif %}>
+        <summary>主题分类和标签（选填）</summary>
+        {% include 'library/category_field.html' %}
+        {% include 'library/tag_field.html' with optional_tags=True %}
+        {% if legacy_tag_suggestions.summary.review_required %}<p class="warning" role="status">包内标签建议超过 5 项，请选择要保留的标签。</p>{% endif %}
+      </details>
+      <details class="upload-secondary"{% if form.authors.errors or form.year.errors or form.note.errors or form.source_url.errors %} open{% endif %}>
+        <summary>作者、年份和其他信息（选填）</summary>
+        <p>{{ form.authors.label_tag }}{{ form.authors }}{{ form.authors.errors }}</p>
+        <p>{{ form.year.label_tag }}{{ form.year }}{{ form.year.errors }}</p>
+        <p>{{ form.note.label_tag }}{{ form.note }}{{ form.note.errors }}</p>
+        <p>{{ form.source_url.label_tag }}{{ form.source_url }}{{ form.source_url.errors }}</p>
+      </details>
+      <button class="primary">确认并发布资料</button>
+      <p role="status" data-package-status></p>
+    </form>
+    <form method="post" action="{% url 'preparation-delete' preparation.id %}">{% csrf_token %}<button>删除暂存</button></form>
+  </section>
+</main>
+{% endblock %}

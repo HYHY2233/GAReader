@@ -225,7 +225,7 @@ def build_manifest(folder, revision_id, pdf):
     return manifest
 
 
-def ensure_revision(paper, source=None, activate=True):
+def ensure_revision(paper, source=None, activate=True, *, pdf_index=None):
     root = settings.DATA_DIR/'papers'/str(paper.id)
     source = Path(source) if source else root
     content_hash = file_hash(source/'body.html')
@@ -233,6 +233,9 @@ def ensure_revision(paper, source=None, activate=True):
         raise ValueError('缺少待建立快照的正文。')
     pdf_sha = file_hash(source/'original.pdf')
     scientific_assets = [file_hash(p) for p in sorted(source.glob('image-*')) if p.is_file()]
+    html_drawing = paper.content_format == 'schematic-original' and (source/'drawing.html').is_file()
+    if html_drawing:
+        scientific_assets.append(file_hash(source/'drawing.html'))
     identity = text_hash('|'.join([content_hash,pdf_sha,file_hash(source/'paragraph_map.json'),*scientific_assets]))
     old = PaperRevision.objects.filter(paper=paper,identity=identity).first()
     if old:
@@ -240,25 +243,33 @@ def ensure_revision(paper, source=None, activate=True):
             paper.current_revision=old; paper.content_hash=old.content_hash
             paper.save(update_fields=['current_revision','content_hash'])
         return old
-    rid = uuid.uuid4()
+    rid = uuid.uuid5(paper.id,identity) if (settings.DATA_DIR/'replica.json').is_file() else uuid.uuid4()
     staging = settings.DATA_DIR/'staging'/'revisions'/str(rid)
     staging.mkdir(parents=True,exist_ok=False)
     dest=root/'revisions'/str(rid)
     try:
         for path in source.iterdir():
-            if path.is_file() and (path.name in {'original.html','original.pdf','paragraph_map.json','body.html','nav.json','validation.json'} or re.fullmatch(r'image-\d+\.(png|jpeg|webp)',path.name)):
+            if path.is_file() and (path.name in {'original.html','original.pdf','paragraph_map.json','body.html','nav.json','validation.json'} or (html_drawing and path.name == 'drawing.html') or re.fullmatch(r'image-\d+\.(png|jpeg|webp)',path.name)):
                 shutil.copyfile(path,staging/path.name)
-        pdf=index_pdf(staging)
+        if pdf_index is None:
+            pdf = index_pdf(staging)
+        else:
+            if not pdf_sha or pdf_index['pdf_sha256'] != pdf_sha:
+                raise ValueError('图纸与校验索引不一致。')
+            pdf = pdf_index
+            (staging/'pdf-index.json').write_text(json.dumps(pdf, ensure_ascii=False), encoding='utf-8')
         manifest=build_manifest(staging,rid,pdf)
+        source_sha = paper.source_sha256 if paper.content_format == 'schematic-original' else pdf_sha
         with transaction.atomic():
             revision=PaperRevision.objects.create(id=rid,paper=paper,identity=identity,content_hash=content_hash,
-                pdf_sha256=pdf_sha,manifest_sha256=file_hash(staging/'representation-manifest.json'),
-                title_en=paper.title_en,title_zh=paper.title_zh)
+                pdf_sha256=pdf_sha,source_sha256=source_sha,manifest_sha256=file_hash(staging/'representation-manifest.json'),
+                title_en=paper.title_en,title_zh=paper.title_zh,content_format=paper.content_format,
+                source_language=paper.source_language,content_mode=paper.content_mode)
             dest.parent.mkdir(parents=True,exist_ok=True)
             staging.rename(dest)
             if activate:
-                paper.current_revision=revision; paper.content_hash=content_hash
-                paper.save(update_fields=['current_revision','content_hash'])
+                paper.current_revision=revision; paper.content_hash=content_hash; paper.source_sha256=source_sha
+                paper.save(update_fields=['current_revision','content_hash','source_sha256'])
         return revision
     except Exception:
         for folder in [staging,dest]:

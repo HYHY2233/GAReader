@@ -1,0 +1,37 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}上传资料 · GAReader{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'upload-choose.css' %}">{% endblock %}
+{% block content %}
+<main class="upload-hub">
+  <a class="upload-back" href="{% url 'home' %}">← 返回资料库</a>
+  <h1>上传资料</h1>
+  <section class="upload-result-entry" aria-labelledby="choose-result">
+    <div>
+      <h2 id="choose-result">已有结果包</h2>
+      <p>选择 Codex 返回的 ZIP。</p>
+    </div>
+    <a class="button primary" href="{% url 'upload' %}?step=3">上传结果包</a>
+  </section>
+  <section class="upload-source-entry" aria-labelledby="choose-type">
+    <h2 id="choose-type">上传原文或图纸</h2>
+    <nav class="upload-kinds" aria-labelledby="choose-type">
+      {% for key, label in kinds %}
+        <a class="upload-kind" data-kind="{{ key }}" href="{% if key == 'schematic' %}{% url 'upload-schematic' %}{% else %}{% url 'upload-document' key %}{% endif %}">{{ label }}<span aria-hidden="true">→</span></a>
+      {% endfor %}
+    </nav>
+  </section>
+  {% if recent_batches or recent_preparations %}
+    <details class="upload-history">
+      <summary>最近上传</summary>
+      <ul class="resume-list">
+        {% for batch in recent_batches %}
+          <li><span>{% if batch.kind == 'task' %}原文任务{% else %}结果包{% endif %} · {{ batch.get_state_display }} · {{ batch.created_at|date:'m-d H:i' }}</span><a class="button" href="{% url 'batch-detail' batch.id %}">查看</a></li>
+        {% endfor %}
+        {% for item in recent_preparations %}
+          <li><span>{% if item.kind == 'task' %}{{ item.metadata.original_filename }}{% else %}{{ item.metadata.title_zh|default:'结果包' }}{% endif %} · {{ item.get_state_display }}</span><a class="button" href="{% if item.kind == 'task' %}{% url 'task-detail' item.id %}{% else %}{% url 'result-preview' item.id %}{% endif %}">打开</a></li>
+        {% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+</main>
+{% endblock %}

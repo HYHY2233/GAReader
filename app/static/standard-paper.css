@@ -1,0 +1,15 @@
+.standard-paper{min-width:0}.standard-paper .standard-title{margin:0 0 2em}.standard-paper .standard-title h1{font-size:1.55em;white-space:normal}.standard-paper .standard-unit{position:relative;min-width:0;margin:1.3em 0}
+.standard-paper .standard-notice{padding:.6em .8em;border-left:3px solid var(--accent);background:var(--soft);font-size:.86em;color:var(--ink)}
+.standard-paper .pair{margin:0;min-width:0}.standard-paper .pair>div{min-width:0;overflow-wrap:anywhere}.standard-paper p{margin:.3em 0}.standard-paper [dir=auto]{text-align:start}
+.standard-paper .standard-equation{display:flex;gap:.8em;align-items:center;justify-content:space-between;overflow-x:auto;padding:.7em 0}.standard-paper math{font-size:1em}.standard-paper figure{margin:0}.standard-paper figure img{display:block;max-width:100%;height:auto;margin:0 auto 1em}.standard-paper .table-viewport{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}.standard-paper table{border-collapse:collapse;width:100%;font-size:1em}.standard-paper td,.standard-paper th{vertical-align:top;min-width:5em;max-width:none}.standard-paper .cell-pair{display:block}.standard-paper .cell-pair>.zh{margin-top:.4em}.standard-paper .standard-footnote,.standard-paper .reference{font-size:.92em}.standard-paper .source{font-size:.7em;margin-top:.6em;line-height:1.5}
+[data-mode=zh_original] .standard-paper .pair,#reader[data-content-mode=zh_original] .standard-paper .pair{display:block}
+[data-mode=zh_original] .standard-paper .pair>.zh,#reader[data-content-mode=zh_original] .standard-paper .pair>.zh{border:0;padding:0;color:var(--ink)}
+@media(max-width:700px){.standard-paper .pair{gap:.7em}.standard-paper .standard-title h1{font-size:1.3em}.standard-paper table{font-size:1em}}
+
+/* Optional specification reading aid; outside source/annotation units. */
+.page-keywords{margin:1rem 0 1.6rem;padding:.5rem .8rem;border-left:3px solid var(--accent,#6650af);background:var(--soft,#f3f2f8);overflow-x:auto;font-size:.85em}
+.page-keywords table{border-collapse:collapse;width:100%;table-layout:fixed;margin:0}
+.page-keywords caption{text-align:left;font-weight:600;padding:.3rem 0 .5rem}
+.page-keywords th,.page-keywords td{min-width:0!important;max-width:none!important;padding:.35rem .5rem;text-align:left;overflow-wrap:anywhere;vertical-align:top}
+.page-keywords th{font-weight:600}.page-keywords td{border-top:1px solid var(--line,#ddd)}
+[data-view="en"] .page-keywords{display:none}

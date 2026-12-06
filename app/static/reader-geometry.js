@@ -4,8 +4,8 @@
   const $=id=>document.getElementById(id),overlay=$('annotation-overlays'),markers=$('annotation-markers'),svg=$('annotation-connectors');
   const repElements=new Map([...core.article.querySelectorAll('[data-representation]')].map(el=>[el.dataset.representation,el]));
   const maps=new WeakMap();let state={},frame=0,hits=[],lastTargets=[];
-  function context(){return {revision:core.reader.dataset.revision,view:core.view,pdfHash:core.manifest.pdf_sha256,
-    units:new Set(Object.keys(core.manifest.units)),representations:new Set([...repElements].filter(([,el])=>core.view==='both'||el.dataset.repLanguage===core.view).map(([id])=>id))};}
+  function context(){return {revision:core.reader.dataset.revision,view:core.view,viewLanguage:core.languageForView?.(core.view)||core.view,pdfHash:core.manifest.pdf_sha256,
+    units:new Set(Object.keys(core.manifest.units)),representations:new Set([...repElements].filter(([,el])=>core.view==='both'||el.dataset.repLanguage===(core.languageForView?.(core.view)||core.view)).map(([id])=>id))};}
   const plan=note=>GAAnnotationDisplay.build(note,context());
   function rangeFor(p){
     const el=repElements.get(p.representation_id);if(!el?.getClientRects().length)return null;
@@ -53,7 +53,10 @@
       }
       for(const rect of rects){
         if(core.view!=='pdf'&&['exact','aligned_exact'].includes(p.precision)&&window.CSS?.highlights&&window.Highlight)continue;
-        shapes.push({rect,precision:p.precision,kind,id});
+        const bounded=['block','page'].includes(p.precision)
+          ? {...rect,top:Math.max(top,rect.top),bottom:Math.min(innerHeight-12,rect.bottom),
+             height:Math.min(innerHeight-12,rect.bottom)-Math.max(top,rect.top)} : rect;
+        shapes.push({rect:bounded,precision:p.precision,kind,id});
       }
       return record;
     }
@@ -67,14 +70,25 @@
     if(layout.changed){clearPaint();schedule();return;}
     if(window.CSS?.highlights&&window.Highlight)for(const [name,ranges] of Object.entries(highlights)){CSS.highlights.delete(name);if(ranges.length)CSS.highlights.set(name,new Highlight(...ranges));}
     const fragment=document.createDocumentFragment();
-    for(const item of shapes){const el=core.node('div',undefined,'annotation-geometry '+item.precision+' '+item.kind);Object.assign(el.style,{left:item.rect.left+'px',top:item.rect.top+'px',width:item.rect.width+'px',height:item.rect.height+'px'});fragment.append(el);}
+    const uniqueShapes=new Map();
+    for(const item of shapes){
+      const key=[item.precision,item.rect.left,item.rect.top,item.rect.width,item.rect.height].join(':');
+      const old=uniqueShapes.get(key);
+      if(!old||item.kind!=='annotations')uniqueShapes.set(key,item);
+    }
+    for(const item of uniqueShapes.values()){const el=core.node('div',undefined,'annotation-geometry '+item.precision+' '+item.kind);Object.assign(el.style,{left:item.rect.left+'px',top:item.rect.top+'px',width:item.rect.width+'px',height:item.rect.height+'px'});fragment.append(el);}
     overlay.replaceChildren(fragment);
     const keep=new Set(),placed=[];
     if(visible&&!window.GAReaderComposer?.visible)for(const [key,group] of [...groups].sort((a,b)=>a[1].rect.top-b[1].rect.top||a[0].localeCompare(b[0]))){
       keep.add(key);let button=[...markers.children].find(b=>b.dataset.group===key);
       if(!button){button=core.node('button');button.type='button';button.className='annotation-marker';button.dataset.group=key;button.addEventListener('click',()=>state.choose?.(button._threads,button,button._segments));markers.append(button);}
       button._threads=[...group.targets.keys()];button._segments=Object.fromEntries(group.targets);button.textContent=group.targets.size;
-      button.setAttribute('aria-label',`${group.targets.size} 条批注 · ${GAAnnotationPresentation.precision[group.precision]}`);
+      const counts={direct:0,cross:0,old_revision:0,unavailable:0},ctx=context();
+      for(const id of group.targets.keys())counts[GAAnnotationPresentation.relation(notes.get(id)?.source,ctx)]++;
+      const label=`本段讨论 ${group.targets.size} · 原选区 ${counts.direct} / 跨版本 ${counts.cross}`+
+        (counts.old_revision?` / 旧修订 ${counts.old_revision}`:'')+(counts.unavailable?` / 未定位 ${counts.unavailable}`:'');
+      button.setAttribute('aria-label',label);button.title=label;
+      Object.assign(button.dataset,{direct:counts.direct,cross:counts.cross,oldRevision:counts.old_revision});
       button.classList.toggle('active',group.targets.has(state.active?.()));
       let y=Math.max(top+4,group.rect.top);for(const used of placed)if(Math.abs(y-used)<30)y=used+30;placed.push(y);
       Object.assign(button.style,{left:Math.min(innerWidth-34,Math.max(4,clip.right+5))+'px',top:y+'px'});
@@ -87,6 +101,9 @@
       if(!targets?.length||!element.getClientRects().length)continue;
       const target=targets.find(t=>t.source_segment_index===state.activeSegment?.())||targets[0];
       const r=target.rects.at(-1),card=element.getBoundingClientRect(),p=target.projection;
+      // A paragraph side mark and its numbered entry are sufficient for mapped
+      // content. Only an actual text selection may have a short connector.
+      if(!['exact','aligned_exact'].includes(target.precision))continue;
       if(!r||card.left<clip.right+8||card.bottom<top||card.top>innerHeight)continue;
       const x=r.right,y=r.bottom+2,edge=clip.right+10,targetY=Math.max(card.top+18,Math.min(card.bottom-18,y));
       // A left bilingual column has no safe short path through its neighbour. Keep

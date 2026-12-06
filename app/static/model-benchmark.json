@@ -1,0 +1,150 @@
+{
+  "source": "benchmark-20261021/deliverables/18项评分与验收.csv",
+  "sha256": "e4a1a9a3a0a651dd49ba9f5faaa1bee26600e5b7951b666056ab2bb403c6b389",
+  "runs": [
+    {
+      "run_id": "R01",
+      "sample": "A",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "blind_score": "100",
+      "observed_wall_seconds": "571.482098"
+    },
+    {
+      "run_id": "R02",
+      "sample": "A",
+      "model": "gpt-6-astra",
+      "effort": "xhigh",
+      "blind_score": "100",
+      "observed_wall_seconds": "652.698162"
+    },
+    {
+      "run_id": "R03",
+      "sample": "B",
+      "model": "gpt-6-astra",
+      "effort": "xhigh",
+      "blind_score": "99",
+      "observed_wall_seconds": "687.124729"
+    },
+    {
+      "run_id": "R04",
+      "sample": "C",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "blind_score": "100",
+      "observed_wall_seconds": "687.124729"
+    },
+    {
+      "run_id": "R05",
+      "sample": "A",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "blind_score": "100",
+      "observed_wall_seconds": "473.376373"
+    },
+    {
+      "run_id": "R06",
+      "sample": "C",
+      "model": "gpt-6.1-sol",
+      "effort": "medium",
+      "blind_score": "93",
+      "observed_wall_seconds": "473.376373"
+    },
+    {
+      "run_id": "R07",
+      "sample": "B",
+      "model": "gpt-6.1-sol",
+      "effort": "medium",
+      "blind_score": "95",
+      "observed_wall_seconds": "421.03194"
+    },
+    {
+      "run_id": "R08",
+      "sample": "C",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "blind_score": "92",
+      "observed_wall_seconds": "513.756406"
+    },
+    {
+      "run_id": "R09",
+      "sample": "B",
+      "model": "gpt-6-astra",
+      "effort": "high",
+      "blind_score": "97",
+      "observed_wall_seconds": "673.700335"
+    },
+    {
+      "run_id": "R10",
+      "sample": "A",
+      "model": "gpt-6.1-sol",
+      "effort": "medium",
+      "blind_score": "81",
+      "observed_wall_seconds": "387.216513"
+    },
+    {
+      "run_id": "R11",
+      "sample": "B",
+      "model": "gpt-6.1-sol",
+      "effort": "xhigh",
+      "blind_score": "99",
+      "observed_wall_seconds": "777.722694"
+    },
+    {
+      "run_id": "R12",
+      "sample": "B",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "blind_score": "99",
+      "observed_wall_seconds": "558.058394"
+    },
+    {
+      "run_id": "R13",
+      "sample": "A",
+      "model": "gpt-6.1-sol",
+      "effort": "xhigh",
+      "blind_score": "100",
+      "observed_wall_seconds": "650.242181"
+    },
+    {
+      "run_id": "R14",
+      "sample": "C",
+      "model": "gpt-6-astra",
+      "effort": "xhigh",
+      "blind_score": "100",
+      "observed_wall_seconds": "797.272181"
+    },
+    {
+      "run_id": "R15",
+      "sample": "B",
+      "model": "gpt-6-astra",
+      "effort": "medium",
+      "blind_score": "95",
+      "observed_wall_seconds": "541.679482"
+    },
+    {
+      "run_id": "R16",
+      "sample": "A",
+      "model": "gpt-6-astra",
+      "effort": "medium",
+      "blind_score": "89",
+      "observed_wall_seconds": "415.218061"
+    },
+    {
+      "run_id": "R17",
+      "sample": "C",
+      "model": "gpt-6-astra",
+      "effort": "medium",
+      "blind_score": "92",
+      "observed_wall_seconds": "382.199872"
+    },
+    {
+      "run_id": "R18",
+      "sample": "C",
+      "model": "gpt-6.1-sol",
+      "effort": "xhigh",
+      "blind_score": "100",
+      "observed_wall_seconds": "706.746317"
+    }
+  ]
+}

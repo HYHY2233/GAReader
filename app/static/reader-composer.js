@@ -8,9 +8,9 @@
   const instance = document.body.dataset.readerInstance || 'test';
   let tab;
   try {
-    tab = sessionStorage.getItem('gareader:tab:v3') || crypto.randomUUID();
+    tab = sessionStorage.getItem('gareader:tab:v3') || window.GAReaderRequestId();
     sessionStorage.setItem('gareader:tab:v3',tab);
-  } catch { tab = crypto.randomUUID(); }
+  } catch { tab = window.GAReaderRequestId(); }
   const changed = () => { callbacks.changed?.(); document.dispatchEvent(new Event('gareader:composer')); };
   let base, pointer;
   function restoreDraft(){
@@ -23,7 +23,7 @@
   const tabReady=new Promise(resolve=>{
     if(!navigator.locks){restoreDraft();resolve();return;}
     const acquire=()=>navigator.locks.request(`gareader:tab:${instance}:${tab}`,{ifAvailable:true},async lock=>{
-      if(!lock){tab=crypto.randomUUID();return acquire();}
+      if(!lock){tab=window.GAReaderRequestId();return acquire();}
       restoreDraft();resolve();await new Promise(release=>window.addEventListener('pagehide',release,{once:true}));
     }).catch(()=>{restoreDraft();resolve();});
     acquire();
@@ -56,6 +56,9 @@
     $('annotation-save').disabled = !!editor.unavailable;
     $('annotation-editor-source').textContent = GAAnnotationPresentation.sourceName(editor.source);
     body.value = editor.body || ''; sourceDisplay(editor.source);
+    const replyTarget=$('annotation-reply-target')||$('composer-objects');
+    if($('annotation-reply-target'))replyTarget.replaceChildren();
+    if(editor.mode==='reply'&&editor.reply_author){const q=core.node('blockquote',`回复 ${editor.reply_author}：${editor.reply_body||''}`,'reply-preview');replyTarget.prepend(q);}
     $('annotation-conflict').hidden = true; status.textContent = '';
     $('conflict-review').hidden=true;$('discard-confirm').hidden=true;
     changed(); body.focus({preventScroll:true});
@@ -66,11 +69,11 @@
     save(); rememberFocus();
     source = source || thread?.source;
     const identity = JSON.stringify([source?.revision_id,mode,mode==='new'?source:item?.id]);
-    const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(identity)))].map(n=>n.toString(16).padStart(2,'0')).join('');
+    const hash = await core.sha256Hex(new TextEncoder().encode(identity));
     const key = base + hash;
     let old; try { old = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
     editor = old?.key === key ? old : {key,mode,source,thread:thread?.id || null,item:item?.id || null,
-      version:item?.version,body:mode==='edit'?item.body:'',request_key:crypto.randomUUID(),signature:''};
+      reply_to:mode==='reply'?item?.id:null,reply_author:item?.author,reply_body:item?.body?.slice(0,140),version:item?.version,body:mode==='edit'?item.body:'',request_key:window.GAReaderRequestId(),signature:''};
     show(); save();
   }
   function revoke(threadId) {
@@ -89,10 +92,10 @@
       if (submitted.mode === 'edit') result = await core.api(`comments/${submitted.item}/`,'PATCH',{body:submitted.body,version:submitted.version});
       else {
         const signature = JSON.stringify([submitted.body,submitted.source,submitted.thread]);
-        if (current.signature !== signature) { current.signature = signature; current.request_key = crypto.randomUUID(); save(); }
+        if (current.signature !== signature) { current.signature = signature; current.request_key = window.GAReaderRequestId(); save(); }
         result = submitted.mode === 'new'
           ? await core.api('annotations/','POST',{body:submitted.body,source:submitted.source,request_key:current.request_key})
-          : await core.api('comments/','POST',{body:submitted.body,parent:submitted.thread,request_key:current.request_key});
+          : await core.api('comments/','POST',{body:submitted.body,parent:submitted.thread,reply_to:submitted.reply_to||null,request_key:current.request_key});
       }
       try {
         localStorage.removeItem(current.key);

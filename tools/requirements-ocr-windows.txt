@@ -1,0 +1,4 @@
+# Optional acceptance tooling only; the website does not install or invoke OCR.
+# Windows 10/11, Python 3.12, installed Simplified Chinese OCR language.
+winrt-Windows.Media.Ocr[all]==3.2.1
+winrt-Windows.Storage[all]==3.2.1

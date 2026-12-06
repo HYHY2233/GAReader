@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+  <defs>
+    <pattern id="paper-lines" width="60" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 3h56" stroke="#b8aec4" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="plot-grid" width="14" height="14" patternUnits="userSpaceOnUse">
+      <path d="M14 0H0v14" fill="none" stroke="#254345" stroke-width=".9"/>
+    </pattern>
+    <path id="flow-route" d="M78 60H218Q229 60 229 71V112Q229 123 218 123H85Q75 123 75 113V63Q75 60 78 60Z" pathLength="100"/>
+    <path id="ridge" d="M0 81C22 81 34 69 49 55S80 63 101 40 130 24 148 31 170 13 198 8"/>
+    <clipPath id="landscape"><rect width="186" height="79"/></clipPath>
+  </defs>
+
+  <symbol id="paper" viewBox="0 0 320 176">
+    <g transform="rotate(7 172 90)">
+      <rect x="91" y="25" width="151" height="138" rx="2" fill="#958aa9"/>
+      <rect x="87" y="20" width="151" height="138" rx="2" fill="#d1c7dd"/>
+    </g>
+    <g transform="rotate(-5 151 90)">
+      <rect x="67" y="13" width="171" height="151" rx="3" fill="#fbf6fa"/>
+      <text x="81" y="31" font-size="7" fill="#73577b" letter-spacing="1.3">RESEARCH ARTICLE</text>
+      <path d="M81 37h142" stroke="#b3a0b9"/>
+      <text x="81" y="55" fill="#34263d" font-size="15" font-family="Georgia, Microsoft YaHei, serif" font-weight="bold">海上风电制氢</text>
+      <path d="M81 63h70m5 0h19" stroke="#a195ac" stroke-width="2"/>
+      <rect x="81" y="74" width="60" height="42" fill="url(#paper-lines)"/>
+      <rect x="81" y="121" width="60" height="27" fill="url(#paper-lines)"/>
+      <rect x="153" y="74" width="71" height="48" rx="2" fill="#efe6f3"/>
+      <path d="M161 81v33h55" fill="none" stroke="#b8a5c6"/>
+      <path d="m162 107 8-3 8 1 8-9 8 2 8-10 11-6" fill="none" stroke="#8951a6" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="m162 110 8-1 8-5 8 2 8-5 8 1 11-6" fill="none" stroke="#bb92ac" stroke-width="1.3"/>
+      <rect x="153" y="128" width="71" height="19" fill="url(#paper-lines)"/>
+    </g>
+  </symbol>
+
+  <symbol id="specification" viewBox="0 0 320 176">
+    <g transform="rotate(5 163 89)">
+      <rect x="64" y="23" width="202" height="131" rx="3" fill="#3a617f"/>
+    </g>
+    <g transform="rotate(-3 157 89)">
+      <rect x="54" y="17" width="209" height="139" rx="3" fill="#dcecf5"/>
+      <path d="M58 17h9v139h-9q-4 0-4-4V21q0-4 4-4" fill="#6c9abb"/>
+      <g fill="#244965">
+        <text x="79" y="46" font-family="Georgia, serif" font-size="23" font-weight="bold">GB / T</text>
+        <text x="79" y="64" font-size="10" letter-spacing="2">技术要求</text>
+      </g>
+      <g fill="none" stroke="#7e9eb4">
+        <path d="M79 74h168v60H79zM79 94h168m-168 20h168M111 74v60m97-60v60"/>
+      </g>
+      <g font-size="8" fill="#355a73">
+        <text x="86" y="88">4.1</text><text x="119" y="88">适用范围</text>
+        <text x="86" y="108">4.2</text><text x="119" y="108">术语和定义</text>
+        <text x="86" y="128">4.3</text><text x="119" y="128">试验方法</text>
+      </g>
+      <path d="m223 84 3 3 6-7m-9 24 3 3 6-7m-9 24 3 3 6-7" fill="none" stroke="#527f92" stroke-width="1.4"/>
+      <path d="M200 33h47m-30 5h30m-18 5h18" stroke="#98b4c5" stroke-width="1.5"/>
+    </g>
+  </symbol>
+
+  <symbol id="software_manual" viewBox="0 0 320 176">
+    <rect x="41" y="25" width="238" height="130" rx="6" fill="#18202e" stroke="#74809c"/>
+    <path d="M42 46h236M103 46v108" stroke="#424c60"/>
+    <g fill="#78849a"><circle cx="52" cy="36" r="2.4"/><circle cx="61" cy="36" r="2.4"/><circle cx="70" cy="36" r="2.4"/></g>
+    <text x="113" y="39" fill="#c1cadd" font-size="7.8">使用手册 / 快速开始</text>
+    <rect x="47" y="58" width="50" height="13" rx="3" fill="#394659"/>
+    <g fill="#bac3d5" font-size="7"><text x="54" y="67">快速开始</text><text x="54" y="83">环境配置</text><text x="54" y="99">常用操作</text></g>
+    <text x="116" y="70" fill="#f4f6fa" font-size="13" font-weight="bold">启动本地服务</text>
+    <path d="M117 80h93m-93 5h72" stroke="#65718a" stroke-width="2"/>
+    <rect x="116" y="96" width="149" height="42" rx="4" fill="#0e1520" stroke="#354052"/>
+    <text x="124" y="113" font-family="Consolas, monospace" font-size="9" fill="#c2d3f9">&gt; start.cmd</text>
+    <path d="M125 125h6" stroke="#a5bdff" stroke-width="2"/>
+  </symbol>
+
+  <symbol id="schematic" viewBox="0 0 320 176">
+    <rect x="33" y="20" width="254" height="138" rx="5" fill="#112729" stroke="#4d7973"/>
+    <rect x="34" y="21" width="252" height="136" rx="4" fill="url(#plot-grid)"/>
+    <text x="46" y="39" fill="#bad5ce" font-size="8" letter-spacing="1">循环水回路</text>
+    <use href="#flow-route" fill="none" stroke="#88bfb1" stroke-width="2.5"/>
+    <g stroke="#9ad6c7" fill="#193e3b" stroke-width="1.8">
+      <rect x="58" y="71" width="34" height="38" rx="7"/>
+      <path d="M59 82h32m-32 16h32" fill="none"/>
+      <circle cx="149" cy="123" r="12"/>
+      <path d="m145 117 10 6-10 6Z" fill="#8fcabd" stroke="none"/>
+      <rect x="212" y="75" width="34" height="28" rx="4"/>
+      <path d="m217 94 6-9 5 9 6-9 6 2" fill="none"/>
+      <path d="m144 55 9 5-9 5Zm18 0-9 5 9 5Z"/>
+    </g>
+    <g fill="#aacbc4" font-family="Consolas, monospace" font-size="6.8">
+      <text x="61" y="68">T-01</text><text x="217" y="71">HX-01</text><text x="140" y="146">P-01</text>
+    </g>
+  </symbol>
+
+  <symbol id="other" viewBox="0 0 320 176">
+    <g transform="rotate(4 162 90)"><rect x="72" y="24" width="190" height="132" rx="3" fill="#9e7767"/></g>
+    <g transform="rotate(-4 157 88)">
+      <rect x="62" y="17" width="196" height="141" rx="3" fill="#f5e6d7"/>
+      <text x="73" y="33" fill="#75493b" font-size="7" letter-spacing="1.4">FIELD NOTES</text>
+      <path d="M140 30h106" stroke="#bba191"/>
+      <text x="72" y="52" font-family="Georgia, Microsoft YaHei, serif" font-size="15" font-weight="bold" fill="#49332e">沿海考察手记</text>
+      <g transform="translate(67 59)" clip-path="url(#landscape)">
+        <rect width="186" height="79" fill="#dfae89"/>
+        <circle cx="142" cy="21" r="10" fill="#fae1ac"/>
+        <path d="M-5 53 22 48 46 34 69 41 97 23 112 30 133 20 162 41 190 32v50H-5Z" fill="#c38972"/>
+        <path d="M-5 68 21 66 50 47 73 54 100 39 124 44 154 26 175 32 191 27v56H-5Z" fill="#a3655a"/>
+        <path d="M-5 80 28 69 51 55 76 64 101 44 127 33 148 35 168 21 190 14v70H-5Z" fill="#704b48"/>
+        <g fill="none" stroke="#d5a383" stroke-width=".8" opacity=".85">
+          <use href="#ridge" y="8"/><use href="#ridge" y="14"/><use href="#ridge" y="20"/><use href="#ridge" y="26"/>
+        </g>
+      </g>
+      <path d="M73 145h86m6 0h56" stroke="#b7a091" stroke-width="1.5"/>
+    </g>
+  </symbol>
+</svg>

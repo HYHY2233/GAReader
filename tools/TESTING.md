@@ -1,5 +1,91 @@
 # 重现测试
 
+## 标准论文流程 v5
+
+结果见 [应用验收报告](../APP_TEST_REPORT.md)。所有写入测试只能使用 `test-runs/`
+隔离目录；需要先安装锁定依赖，开发浏览器依赖在 `tools/` 执行 `npm ci --ignore-scripts`。
+本轮最终后端 81 项、DOM 6 组、显示计划 6 组；后两项不是浏览器布局验证。
+
+```powershell
+$env:PYTHONUTF8 = '1'
+$env:PAPER_LIBRARY_DATA = (Resolve-Path 'test-runs/v5/baseline').Path
+.venv/Scripts/python.exe app/manage.py test library --verbosity 1
+.venv/Scripts/python.exe app/manage.py makemigrations --check --dry-run
+node tools/reader-v2-dom-tests.cjs
+node tools/annotation-display-tests.cjs
+.venv/Scripts/python.exe tools/v5-sandbox-check.py
+.venv/Scripts/python.exe tools/v5-media-negative-check.py
+```
+
+`baseline` 必须先从只含两篇旧示例的升级前备份恢复到新目录；不得指向正式 `var`。
+原生检查使用 Windows AppContainer，失败即失败，不允许用 mock 替换来取得通过结果。
+`v5-sandbox-check.py` 还实际同时提交两个不同目录的解析作业。
+
+完整流程脚本依赖本次演示材料，部分目录固定为 `workflow-01`、`extra-01`、
+`ocr-blind`。这是可审查的场景回放，不是可无条件反复运行的一键测试。
+重跑整套时在新的源码副本准备目录；存在的测试库、恢复目录和 OCR 输出不可清空覆盖。
+使用本机停机备份路径，按以下顺序：
+
+```text
+.venv/Scripts/python.exe tools/v5-workflow-check.py --archive "升级前隔离备份.zip" --data-dir test-runs/v5/workflow-01
+.venv/Scripts/python.exe launcher.py start --data-dir test-runs/v5/workflow-01 --port 8075
+node tools/v5-browser-check.cjs
+```
+
+只检查简化后的上传流程，可在同一隔离实例运行：
+
+```text
+node tools/v5-browser-check.cjs test-runs/v5/workflow-01 --upload-only
+```
+
+覆盖桌面／窄屏上传页、自动下载、刷新不重复下载、上传页及就绪页直接显示与复制提示词，以及成品预览发布；结果写入 `evidence/v5/upload-simple/`。下载的真实任务包写入隔离数据目录 `simplified-task.zip`，不提交原论文或凭据。
+
+第一条会恢复、迁移、创建随机测试账户，验证 33 个 HTTP 流程断言，生成私有浏览器凭据。
+网站启动需保留终端；浏览器脚本登录前核对 `/healthz/` 实例身份，只访问本机站点。
+主浏览器测试创建中文批注及 2+3 混合讨论场景，并检查 48 组中文布局和 PDF 下载行为。
+
+扫描验收需用户原包中独立的 `tests/ocr_input_scan.pdf`，放于源码外
+`../reference_requests/v5/tests/`，只读。先渲染三页，再安装可选 Windows OCR 包：
+
+```text
+pdftoppm -r 200 -png ../reference_requests/v5/tests/ocr_input_scan.pdf test-runs/v5/ocr-blind/page
+.venv/Scripts/python.exe -m pip install -r tools/requirements-ocr-windows.txt
+.venv/Scripts/python.exe tools/v5-ocr.py --input-dir test-runs/v5/ocr-blind --output test-runs/v5/ocr-blind/raw-ocr.json
+.venv/Scripts/python.exe tools/v5-ocr-build.py
+.venv/Scripts/python.exe tools/v5-extra-flow-check.py
+.venv/Scripts/python.exe tools/v5-regression-fixtures.py
+node tools/v5-browser-regression.cjs
+node tools/v5-browser-zoom.cjs
+node tools/v5-browser-keyboard.cjs
+.venv/Scripts/python.exe tools/v5-sample-recheck.py
+```
+
+先创建 `ocr-blind` 空目录。`v5-ocr-build.py` 保存的是本轮逐图纠正后的演示转录，
+不能把再次运行它说成新的自主 OCR 制作；新源文件须重新识别与核对。
+`v5-extra-flow-check.py` 在生产哈希冻结后才比较黄金答案，并独立提取 DOCX。
+它还运行刚下载的工具包，发布完整微型英中及阿拉伯文样例。
+后续回归含 144 组布局和真实 25 秒轮询。zoom 脚本只改独立测试 Edge 配置的原生缩放。
+
+实际重启／恢复检查需先停止测试站，执行 `v5-persistence-check.py before`，
+重复 `launcher.py setup --data-dir test-runs/v5/workflow-01`，再启动并执行 `after`。
+`before` 拒绝覆盖已有快照。使用此次 setup 生成的完整备份恢复到全新的 `full-restored`：
+
+```text
+.venv/Scripts/python.exe launcher.py restore --archive "完整 v5 隔离备份.zip" --target test-runs/v5/full-restored
+.venv/Scripts/python.exe tools/v5-restore-check.py --archive "完整 v5 隔离备份.zip" --data-dir test-runs/v5/full-restored --credentials-from test-runs/v5/workflow-01/browser-credentials.json
+.venv/Scripts/python.exe launcher.py start --data-dir test-runs/v5/full-restored --port 8076
+node tools/v5-restored-browser.cjs
+```
+
+恢复比较全部原始表值与文件字节，明确允许清除会话；随后真实重新登录并打开所有 7 篇。
+迁移往返使用 `v5-migration-check.py --archive "升级前备份.zip" --data-dir test-runs/v5/新的迁移目录`，
+验证 0005→0003→0005 和新格式回退保护。
+正式库维护只运行只读的 `v5-preservation-check.py --data-dir var --archive "维护前备份.zip" --output evidence/v5/formal-preservation.json`；
+调用前停机，比较旧列所有记录和原文件哈希，不注入测试数据。
+
+完整测试输出、账号、配置、会话及备份保留在忽略目录。公开证据从本次实际结果中筛选；
+禁止把旧 PASS 或参考工具的计数当作新一轮应用验收。
+
 ## 定点修复 v4
 
 实际结果见 [v4 验收](../docs/ROOT_CAUSE_V4_VERIFICATION.md)。后端 67 项、离线 DOM 6 组、纯显示计划 6 组。DOM／纯函数结果不替代真实浏览器验收。始终显式指定隔离数据目录：

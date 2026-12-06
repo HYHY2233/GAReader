@@ -11,10 +11,12 @@
     return source.segments.every(s => source.kind === 'object'
       ? context.units.has(s.unit_id) : context.representations.has(s.representation_id)) ? 'direct' : 'cross';
   }
-  function sourceName(source) {
+  function sourceName(source, details) {
     if (!source) return '不可访问的来源';
-    if (source.created_view === 'pdf') return '原版 PDF';
-    return {zh:'中文版本', en:'英文版本', shared:'图表／段落'}[source.source_language] || '原文';
+    if (source.created_view === 'pdf') return details?.pdf_label || 'PDF 来源';
+    const language=(source.source_language||'').split('-')[0];
+    return {zh:'中文版本', en:'英文版本', ja:'日文版本', de:'德文版本', fr:'法文版本', ar:'阿拉伯文版本',
+      he:'希伯来文版本', ko:'韩文版本', es:'西班牙文版本', ru:'俄文版本', shared:'图表／段落'}[language] || `原文（${source.source_language}）`;
   }
   const precision = {exact:'精确选区', aligned_exact:'已确认对应词语', block:'对应段落，未精确到词语',
     object:'整个对象', page:'仅定位到页', unmapped:'当前视图未定位', stale:'旧修订，定位待确认'};

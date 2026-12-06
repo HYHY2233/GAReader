@@ -1,0 +1,53 @@
+{
+  "time": "2026-10-20T09:38:07.327759+00:00",
+  "isolation": {
+    "outside_read_blocked": true,
+    "network_blocked": true,
+    "network_error": {
+      "type": "TimeoutError",
+      "winerror": null,
+      "errno": null
+    },
+    "child_process_blocked": true,
+    "is_appcontainer": true,
+    "no_capabilities": true
+  },
+  "media": {
+    "sources/original.pdf": {
+      "type": "pdf",
+      "sha256": "b628afa89f83a3bc22c8d0421859cc6b6a0119deadaecb170f4a9cbcbf2bdb69",
+      "page_count": 3,
+      "ocr_review_pages": []
+    },
+    "sources/original.docx": {
+      "type": "docx",
+      "sha256": "ce27bc7acfcb8e3ad98dad0eb6c8824726a989f69cd545c001e7d355de277fd6",
+      "paragraph_count": 67,
+      "table_count": 2,
+      "math_count": 0,
+      "numbered_equation_count": 2,
+      "image_count": 1,
+      "headings": [
+        "摘要",
+        "1　记录范围与示例数据",
+        "2　图形、公式与数值校对",
+        "3　结构与定位核对",
+        "参考与来源说明",
+        "附录 A　交叉引用与稳定标识"
+      ],
+      "tracked_changes": false,
+      "external_hyperlinks": 0
+    },
+    "assets/figure-001.png": {
+      "type": "image",
+      "format": "PNG",
+      "width": 1440,
+      "height": 612,
+      "sha256": "8173aa32d35fa48bab7fee6baf09b10e90d397cf2611ccd32cf03e3307c81d83"
+    }
+  },
+  "concurrent_separate_roots": {
+    "status": "PASS",
+    "jobs": 2
+  }
+}

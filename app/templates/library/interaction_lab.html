@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}交互样例 · GAReader 首轮预览{% endblock %}
+{% block head %}<script src="{% static 'motion-lab.js' %}" defer></script>{% endblock %}
+{% block content %}<main class="form-sheet"><a href="/upload/">← 返回上传向导</a><p class="eyebrow">第一轮 · 交互比较</p><h1>表情大胆，正文稳定</h1><p>点击或用键盘激活，比较两种反馈力度。这里只演示交互，不创建真实反应；美术素材尚未定案。</p>
+<label><input type="checkbox" id="demo-reduced" aria-describedby="demo-motion-status">减少动效（系统设置也有效）</label><p id="demo-motion-status" role="status"></p>
+<section class="motion-demo"><h2>克制反馈 · 约 0.43 秒</h2><p>用于阅读工具和常规确认。</p><button data-demo="reaction-burst" aria-label="播放赞同反馈"><span class="reaction-icon">👍</span></button><button data-demo="reaction-burst" aria-label="播放喜欢反馈"><span class="reaction-icon">❤️</span></button></section>
+<section class="motion-demo"><h2>强烈反馈 · 约 0.6 秒</h2><p>点击瞬间放大、旋转和回弹；播放一次即停止。后续可替换为许可明确的夸张动态表情。</p><button data-demo="strong-feedback" aria-label="播放强烈震惊反馈"><span class="reaction-icon">😱</span></button><button data-demo="strong-feedback" aria-label="播放强烈庆祝反馈"><span class="reaction-icon">🎉</span></button><button data-demo="strong-feedback" aria-label="播放强烈笑哭反馈"><span class="reaction-icon">🤣</span></button></section>
+<p role="status" aria-live="polite" id="demo-status"></p><p class="muted">标准 Unicode emoji 由系统字体显示。本轮不使用 Telegram 资产；候选 Noto 或 Fluent 尚未作为最终方案。阅读正文、滚动与论文图表保持静止。</p></main>{% endblock %}

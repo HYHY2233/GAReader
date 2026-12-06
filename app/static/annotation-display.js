@@ -16,7 +16,7 @@
         (p.source_segment_index===undefined&&source.segments.length===1&&index===0));
       const visible=all.filter(p=>drawable(p)&&(context.view==='pdf'
         ? Number.isInteger(p.page_index)
-        : p.unit_id&&context.units.has(p.unit_id)&&(!p.language||p.language==='shared'||context.view==='both'||p.language===context.view)&&
+        : p.unit_id&&context.units.has(p.unit_id)&&(!p.language||p.language==='shared'||context.view==='both'||p.language===(context.viewLanguage||context.view))&&
           (!p.representation_id||context.representations.has(p.representation_id))));
       const rank=p=>{
         if(exact(p)){
@@ -33,7 +33,7 @@
       if(!selected.length)selected=all.filter(p=>!drawable(p)).sort((a,b)=>stable(a).localeCompare(stable(b))).slice(0,1);
       // Several verified units/pages can belong to one segment. Keep their coverage,
       // but choose one language for each HTML unit instead of duplicating a marker.
-      const preferred=source.source_language==='zh'?'zh':'en', groups=new Map();
+      const preferred=source.source_language||'en', groups=new Map();
       for(const p of selected){
         const key=context.view==='pdf'?stable([p.page_index,p.quads||[],p.precision]):stable([p.unit_id,p.start,p.end,p.precision]);
         const old=groups.get(key),score=q=>(q.language===preferred?0:q.language==='shared'?1:2)+':'+stable(q);

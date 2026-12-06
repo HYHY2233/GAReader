@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}结果包检查失败 · GAReader{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'packages.css' %}"><script src="{% static 'packages.js' %}" defer></script>{% endblock %}
+{% block content %}
+<main class="form-sheet package-sheet upload-panel">
+  <a class="upload-back" href="{% if batch %}{% url 'batch-detail' batch.id %}{% else %}{% url 'upload' %}{% endif %}">← {% if batch %}返回批次{% else %}返回上传{% endif %}</a>
+  <h1>结果包检查失败</h1>
+  <div role="alert">
+    {% for issue in issues|default:preparation.validation.issues %}
+      <p class="error package-issue">
+        {% if issue.code == 'PKG_REQUIRED' %}这个 ZIP 缺少成品文件。{% else %}{{ issue.message }}{% endif %}
+        {% if issue.source_locator.page_numbers %}PDF 第 {{ issue.source_locator.page_numbers|join:", " }} 页。{% endif %}
+      </p>
+    {% endfor %}
+  </div>
+  <div class="upload-secondary">
+    <a class="button" href="{% url 'result-repair' preparation.id %}">下载修复包</a>
+    <p>把修复包和原结果包一起发给 Codex，完成后上传新 ZIP。</p>
+  </div>
+  <form method="post" enctype="multipart/form-data" action="{% url 'create-result' %}{% if batch %}?batch={{ batch.id }}{% endif %}" data-package-form data-busy-text="正在检查…">
+    {% csrf_token %}{{ result_form.retry }}{{ result_form.non_field_errors }}
+    <div class="package-drop upload-file" data-drop-zone>
+      <label for="{{ result_form.result.id_for_label }}">选择修好的 ZIP</label>
+      <input type="file" name="result" id="{{ result_form.result.id_for_label }}" accept=".zip" required>{{ result_form.result.errors }}
+    </div>
+    <button class="primary">重新上传并检查</button>
+    <p role="status" data-package-status></p>
+  </form>
+  <details class="upload-secondary"><summary>暂存记录</summary>
+    <form method="post" action="{% url 'preparation-delete' preparation.id %}">{% csrf_token %}<button>删除暂存</button></form>
+  </details>
+</main>
+{% endblock %}

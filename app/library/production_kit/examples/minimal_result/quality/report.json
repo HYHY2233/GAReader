@@ -1,0 +1,26 @@
+{
+  "format": "gareader.quality",
+  "version": "1.0",
+  "document_key": "minimal-translated-example",
+  "production": {
+    "method": "Original micro fixture and its Chinese translation authored for format testing.",
+    "ocr_status": "not_required",
+    "translation_status": "performed",
+    "human_review": "not_performed",
+    "review_record": null
+  },
+  "coverage": {
+    "scope": "full",
+    "source_pages": 1,
+    "status": "authored_demo",
+    "excluded": []
+  },
+  "checks": [
+    {
+      "name": "example arithmetic",
+      "status": "pass",
+      "detail": "2+3=5"
+    }
+  ],
+  "issues": []
+}

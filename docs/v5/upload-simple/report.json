@@ -1,0 +1,24 @@
+{
+  "time": "2026-10-20T10:57:25.040Z",
+  "checks": [
+    {
+      "name": "Unified upload, visible copyable prompt and automatic complete task ZIP download",
+      "status": "PASS"
+    },
+    {
+      "name": "Real result upload, preview, category tags, explicit duplicate reuse",
+      "status": "PASS"
+    }
+  ],
+  "layout": [],
+  "errors": [],
+  "downloads": [
+    {
+      "filename": "GAReader-论文整理任务-62c860fb.zip",
+      "path": "/tasks/62c860fb-db5d-4288-9238-7b770046f5d4/download/"
+    }
+  ],
+  "pdfHeaders": [],
+  "browser": "155.0.4283.62",
+  "build": "v5-bb743a625339"
+}

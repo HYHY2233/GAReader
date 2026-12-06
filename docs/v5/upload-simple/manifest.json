@@ -1,0 +1,14 @@
+{
+  "build": "v5-bb743a625339",
+  "formal_health_verified": true,
+  "external_ai": "NOT_RUN",
+  "backend_tests_build": "v5-d73dc762a314",
+  "files": {
+    "backend.txt": "4d4004752aebaa2f4996b459a2ae8a706f8c6276a9b547b0a14fee8b8675a23a",
+    "package-check.json": "db84369cd1be44806566999c05bf3105687eccc53dc6999b96c2972dc2e1d513",
+    "report.json": "5c4a3fded97af65b65e06253b2ae241e3199126e75cc1d8eb99be43b82ba3d4c",
+    "task-ready-1366.png": "a1a56f8d96c8a967df0843025fdef21062263bdb64d5913fbd451d845e01af17",
+    "upload-1366.png": "fe2b9e1268664f58c484e24b68296da25e23f76b83d69092f594ed517fc4a6b7",
+    "upload-390.png": "99c429ba92d0c7487d99417997375c4d60fbf32752af8f866669508d75dbb81d"
+  }
+}

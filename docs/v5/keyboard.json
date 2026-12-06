@@ -1,0 +1,16 @@
+{
+  "time": "2026-10-20T09:40:45.560Z",
+  "checks": [
+    {
+      "name": "Keyboard opens grouped picker and Escape restores marker focus",
+      "status": "PASS"
+    },
+    {
+      "name": "Keyboard selects one card and Escape returns focus without overview",
+      "status": "PASS"
+    }
+  ],
+  "browser": "155.0.4283.62",
+  "build": "v5-9650ae5d6908",
+  "status": "PASS"
+}

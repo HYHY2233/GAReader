@@ -1,0 +1,1 @@
+{% if member %}<span title="登录名：{{ member.username }}">{{ member.first_name|default:member.username }} · #{{ member.id }}</span>{% else %}<span class="muted">未知／历史导入</span>{% endif %}

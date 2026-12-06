@@ -1,0 +1,132 @@
+{
+  "time": "2026-10-20T09:46:28.789037+00:00",
+  "status": "PASS",
+  "tables": [
+    {
+      "name": "auth_group",
+      "before": 0,
+      "after": 0,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "auth_group_permissions",
+      "before": 0,
+      "after": 0,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "auth_permission",
+      "before": 52,
+      "after": 56,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "auth_user",
+      "before": 1,
+      "after": 1,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "auth_user_groups",
+      "before": 0,
+      "after": 0,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "auth_user_user_permissions",
+      "before": 0,
+      "after": 0,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "django_admin_log",
+      "before": 0,
+      "after": 0,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "django_content_type",
+      "before": 13,
+      "after": 14,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "django_migrations",
+      "before": 21,
+      "after": 23,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "django_session",
+      "before": 1,
+      "after": 1,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "library_annotationanchor",
+      "before": 0,
+      "after": 0,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "library_category",
+      "before": 3,
+      "after": 3,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "library_comment",
+      "before": 0,
+      "after": 0,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "library_paper",
+      "before": 2,
+      "after": 2,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "library_paper_categories",
+      "before": 2,
+      "after": 2,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "library_paper_tags",
+      "before": 0,
+      "after": 0,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "library_paperrevision",
+      "before": 2,
+      "after": 2,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "library_rating",
+      "before": 0,
+      "after": 0,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "library_tag",
+      "before": 13,
+      "after": 13,
+      "original_values_unchanged": true
+    },
+    {
+      "name": "sqlite_sequence",
+      "before": 10,
+      "after": 10,
+      "original_values_unchanged": true
+    }
+  ],
+  "added_tables": [
+    "library_preparation"
+  ],
+  "unchanged_paper_files": 90,
+  "papers": 2,
+  "revisions": 2
+}

@@ -1,0 +1,2 @@
+<fieldset data-category-picker><legend>{{ form.categories.label }}</legend><input type="hidden" name="categories_present" value="1">{{ form.categories }}{{ form.categories.errors }}<p data-category-count role="status"></p>
+{% if can_create_categories %}<div class="category-create"><label>创建分类 <input type="text" maxlength="60" data-category-new placeholder="新分类名称"></label><button type="button" data-create-category>创建并选中</button></div>{% else %}<p class="muted">临时身份可在发布时选择已有分类；发布后不能修改分类。</p>{% endif %}<p data-category-status role="status" aria-live="polite"></p></fieldset>

@@ -1,0 +1,44 @@
+{
+  "time": "2026-10-20T09:39:13.720Z",
+  "checks": [
+    {
+      "path": "/papers/f1f9b7b9-cb39-4ba6-80cc-3563351ae307/",
+      "status": "PASS",
+      "standardUnits": 2
+    },
+    {
+      "path": "/papers/ecdd65b7-63e0-46fd-930f-a1f3b1389bbd/",
+      "status": "PASS",
+      "standardUnits": 4
+    },
+    {
+      "path": "/papers/545d5ecd-38fb-4e2d-acfd-844abfcaeace/",
+      "status": "PASS",
+      "standardUnits": 27
+    },
+    {
+      "path": "/papers/18a1d8e4-2f0a-494e-99a2-074f965fbb49/",
+      "status": "PASS",
+      "standardUnits": 28
+    },
+    {
+      "path": "/papers/51cdf493-5829-4ee6-adcc-7740f617e5fa/",
+      "status": "PASS",
+      "standardUnits": 25
+    },
+    {
+      "path": "/papers/e689ae24-b558-4287-98c0-e378bb7d734d/",
+      "status": "PASS",
+      "standardUnits": 0
+    },
+    {
+      "path": "/papers/252f8bf4-803b-4a2e-874c-7a944a83af1d/",
+      "status": "PASS",
+      "standardUnits": 0
+    }
+  ],
+  "errors": [],
+  "build": "v5-9650ae5d6908",
+  "browser": "155.0.4283.62",
+  "status": "PASS"
+}

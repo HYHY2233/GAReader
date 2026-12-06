@@ -1,13 +1,144 @@
-{% extends 'base.html' %}{% block content %}<main class="library-shell" id="library-home" data-filtered="{{ filtered|yesno:'true,false' }}">
-<div class="list-heading"><div><p class="eyebrow">PAPER LIBRARY</p><h1>{% if filtered %}搜索 / 筛选结果 <span class="count">{{ page.paginator.count }}</span>{% else %}共享论文 <span class="count">{{ total }}</span>{% endif %}</h1></div>
-<div class="home-appearance"><label>主题 <select id="site-theme"><option value="auto">跟随系统</option><option value="light">明亮</option><option value="dark">暗色</option><option value="sepia">护眼</option></select></label><label><input type="checkbox" id="reduce-motion">减少动效</label></div></div>
-{% if filtered %}
-<p class="filter-summary">{% if query %}关键词：{{ query }}　{% endif %}{% if category %}分类：{{ selected_category.name|default:'无效分类' }}　{% endif %}{% if tag %}标签：{{ selected_tag.name|default:'无效标签' }}　{% endif %}<a href="/" data-home-overview>清除筛选 · 回到分类总览</a></p>
-<form method="get" class="filter-form"><input type="hidden" name="q" value="{{ query }}"><label>分类 <select name="category"><option value="">全部分类</option>{% for c in categories %}<option value="{{ c.id }}" {% if category == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label><label>标签 <select name="tag"><option value="">全部标签</option>{% for t in tags %}<option value="{{ t.id }}" {% if tag == t.id|stringformat:'s' %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select></label><label>排列 <select name="sort"><option value="new" {% if sort == 'new' %}selected{% endif %}>最近上传</option><option value="interesting" {% if sort == 'interesting' %}selected{% endif %}>有意思</option><option value="importance" {% if sort == 'importance' %}selected{% endif %}>重要性</option></select></label><button>应用筛选</button></form>
-<div class="paper-list">{% for p in page %}{% include 'library/paper_row.html' %}{% empty %}<p class="empty-line">没有匹配的论文，可以换个关键词或清除筛选。</p>{% endfor %}</div>
-{% if page.has_other_pages %}<nav class="pagination" aria-label="分页">{% if page.has_previous %}<a href="?{{ filters }}&page={{ page.previous_page_number }}">上一页</a>{% endif %}<span>{{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?{{ filters }}&page={{ page.next_page_number }}">下一页</a>{% endif %}</nav>{% endif %}
-{% else %}
-<div class="home-grid"><nav class="section-nav" aria-label="分类目录"><a href="#recent" aria-current="location">最近上传 <span>{{ total }}</span></a>{% for section in sections %}<a href="#category-{{ section.category.id }}">{{ section.category.name }} <span>{{ section.count }}</span></a>{% endfor %}<a href="?sort=new" class="all-results">浏览全部论文 ↗</a></nav>
-<div class="home-sections"><section id="recent" class="home-section"><div class="section-heading"><h2>最近上传</h2><a href="?sort=new">查看全部 {{ total }} 篇 →</a></div><div class="paper-list">{% for p in recent %}{% include 'library/paper_row.html' %}{% empty %}<p class="empty-line">暂无论文。上传一篇，开始共同阅读。</p>{% endfor %}</div></section>
-{% for section in sections %}<section id="category-{{ section.category.id }}" class="home-section"><div class="section-heading"><h2>{{ section.category.name }}</h2><a href="?category={{ section.category.id }}">查看本类全部 {{ section.count }} 篇 →</a></div>{% if section.count %}<div class="paper-list">{% for p in section.papers %}{% include 'library/paper_row.html' %}{% endfor %}</div>{% else %}<p class="empty-line">暂无论文</p>{% endif %}</section>{% endfor %}</div></div>
-{% endif %}<p class="library-foot">共同的论文库 · 评分分别计算，未评分不计入均值</p></main>{% endblock %}
+{% extends 'base.html' %}{% load static %}
+{% block body_class %}catalog-page{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'library-catalog.css' %}">
+{% if paper_reaction_states %}
+  {% include 'library/reaction_head.html' %}
+  <script src="{% static 'paper-reactions.js' %}" defer></script>
+{% endif %}
+{% endblock %}
+{% block content %}
+{% url 'home' as home_url %}
+<main class="library-shell" id="library-home" data-filtered="{{ filtered|yesno:'true,false' }}" data-csrf="{{ csrf_token }}">
+  <div class="list-heading">
+    <h1>共享资料库</h1>
+    <div class="home-appearance">
+      <label>外观 <select id="site-theme"><option value="auto">跟随系统</option><option value="light">明亮</option><option value="dark">暗色</option><option value="sepia">护眼</option></select></label>
+      <label><input type="checkbox" id="reduce-motion">减少动效</label>
+    </div>
+  </div>
+  <nav class="material-tabs" aria-label="资料大类">
+    {% for tab in material_tabs %}
+      <a data-kind="{{ tab.key }}" href="{{ home_url }}?material_type={{ tab.key }}"{% if tab.key == material_type %} aria-current="page"{% endif %}>
+        <span class="kind-dot" aria-hidden="true"></span>
+        {{ tab.name }} <span class="material-count">{{ tab.count }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+  <div class="home-grid">
+    <aside class="catalog-sidebar" aria-label="浏览资料">
+      <h2>主题目录</h2>
+      <nav class="section-nav" aria-label="主题目录">
+        {% if filtered %}
+          <a href="{{ home_url }}{% if selected_material_type %}?material_type={{ material_type }}{% endif %}">分类总览</a>
+        {% else %}
+          <a href="#recent" aria-current="location">最近上传 <span>{{ total }}</span></a>
+        {% endif %}
+        {% for section in sections %}
+          {% if filtered %}
+            <a href="{% querystring category=section.key page=None %}"{% if section.key == category %} aria-current="page"{% endif %}>{{ section.name }} <span>{{ section.count }}</span></a>
+          {% else %}
+            <a href="#category-{{ section.key }}">{{ section.name }} <span>{{ section.count }}</span></a>
+          {% endif %}
+        {% endfor %}
+        {% if total %}<a href="?{% if selected_material_type %}material_type={{ material_type }}&amp;{% endif %}sort=new" class="all-results">浏览全部{{ selected_material_type|default:'资料' }} →</a>{% endif %}
+      </nav>
+      {% if sidebar_tags %}
+        <div class="catalog-tag-group">
+          <h2>标签</h2>
+          <div class="catalog-tag-list">
+            {% for t in sidebar_tags %}
+              <a class="catalog-tag" href="{% querystring material_type=material_type tag=t.pk page=None %}"{% if tag == t.pk|stringformat:'s' %} aria-current="true"{% endif %}>{{ t.name }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </aside>
+    <div class="home-sections">
+      {% if filtered %}
+        <h2 class="filter-heading">搜索 / 筛选结果 <span class="count">{{ page.paginator.count }}</span></h2>
+        <p class="filter-summary">
+          {% if query %}关键词：{{ query }}　{% endif %}
+          {% if material_type and not selected_material_type %}资料大类无效　{% endif %}
+          {% if category %}主题分类：{% if category == 'uncategorized' %}未分类{% else %}{{ selected_category.name|default:'无效分类' }}{% endif %}　{% endif %}
+          {% if tag %}标签：{{ selected_tag.name|default:'无效标签' }}　{% endif %}
+          <a href="{{ home_url }}{% if selected_material_type %}?material_type={{ material_type }}{% endif %}" data-home-overview>清除筛选</a>
+        </p>
+        {% if selected_category and can_create_categories %}<p class="category-filter-action"><a class="button" data-category-add href="{% url 'category-detail' selected_category.pk %}#add-papers">加入论文</a></p>{% endif %}
+        <form method="get" class="filter-form">
+          <input type="hidden" name="q" value="{{ query }}">
+          {% if selected_material_type %}<input type="hidden" name="material_type" value="{{ material_type }}">{% endif %}
+          <label>主题分类
+            <select name="category">
+              <option value="">全部主题</option>
+              {% if uncategorized_count or category == 'uncategorized' %}<option value="uncategorized" {% if category == 'uncategorized' %}selected{% endif %}>未分类（{{ uncategorized_count }}）</option>{% endif %}
+              {% if selected_category and not selected_category.visible_count %}<option value="{{ selected_category.pk }}" selected>{{ selected_category.name }}（0）</option>{% endif %}
+              {% for c in categories %}<option value="{{ c.id }}" {% if category == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}（{{ c.visible_count }}）</option>{% endfor %}
+            </select>
+          </label>
+          <label>标签 <select name="tag"><option value="">全部标签</option>{% for t in tags %}<option value="{{ t.id }}" {% if tag == t.id|stringformat:'s' %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select></label>
+          <label>排列 <select name="sort"><option value="new" {% if sort == 'new' %}selected{% endif %}>最近上传</option><option value="interesting" {% if sort == 'interesting' %}selected{% endif %}>有意思</option><option value="importance" {% if sort == 'importance' %}selected{% endif %}>重要性</option></select></label>
+          <button>应用筛选</button>
+        </form>
+        <div class="paper-list">{% for p in page %}{% include 'library/paper_row.html' %}{% empty %}<p class="empty-line">没有匹配的资料，可以换个关键词或清除筛选。</p>{% endfor %}</div>
+        {% if page.has_other_pages %}<nav class="pagination" aria-label="分页">{% if page.has_previous %}<a href="?{{ filters }}&page={{ page.previous_page_number }}">上一页</a>{% endif %}<span>{{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?{{ filters }}&page={{ page.next_page_number }}">下一页</a>{% endif %}</nav>{% endif %}
+      {% else %}
+        <section id="recent" class="home-section" aria-labelledby="recent-heading">
+          <div class="section-heading"><h2 id="recent-heading">最近上传 <span class="section-count">{{ total }}</span></h2>{% if total %}<a href="?material_type={{ material_type }}&amp;sort=new">查看全部 →</a>{% endif %}</div>
+          {% if recent %}
+            <ol class="recent-timeline" aria-label="按上传时间排列">
+              {% for p in recent %}
+                {% url 'reader' p.id as reader_url %}
+                <li class="recent-entry" data-paper="{{ p.id }}">
+                  <time datetime="{{ p.created_at|date:'c' }}" aria-label="{{ p.created_at|date:'Y年n月j日 H:i' }}">
+                    {% ifchanged p.created_at|date:'Y-m-d' %}<span class="recent-date">{{ p.created_at|date:'Y/m/d' }}</span>{% endifchanged %}
+                    <span>{{ p.created_at|date:'H:i' }}</span>
+                  </time>
+                  <div class="recent-entry-body">
+                    <a class="paper-title" data-paper-link href="{{ reader_url }}">
+                      <h3>{{ p.title_zh|default:p.title_en }}</h3>
+                      {% if p.title_en and p.title_zh and p.title_en != p.title_zh %}<p lang="{{ p.source_language }}" dir="auto">{{ p.title_en }}</p>{% endif %}
+                    </a>
+                    {% if p.note %}<p class="share-note">{{ p.note }}</p>{% endif %}
+                    <div class="recent-entry-footer">
+                      {% include 'library/paper_meta.html' %}
+                      <div class="recent-activity">
+                        {% if p.interesting_count %}<span>有意思 <strong>{{ p.interesting_avg|floatformat:1 }}</strong>/5（{{ p.interesting_count }} 人）</span>{% endif %}
+                        {% if p.importance_count %}<span>重要性 <strong>{{ p.importance_avg|floatformat:1 }}</strong>/5（{{ p.importance_count }} 人）</span>{% endif %}
+                        <a data-paper-link href="{{ reader_url }}#annotations">批注 {{ p.annotation_count }}</a>
+                        <a data-paper-link href="{{ reader_url }}#comments">评论 {{ p.comment_count }}</a>
+                      </div>
+                    </div>
+                    {% include 'library/paper_reaction_bar.html' %}
+                  </div>
+                </li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <p class="empty-line">暂无资料</p>
+          {% endif %}
+        </section>
+        {% for section in sections %}
+          <section id="category-{{ section.key }}" class="home-section" aria-labelledby="heading-{{ section.key }}">
+            <div class="section-heading">
+              <h2 id="heading-{{ section.key }}">{{ section.name }} <span class="section-count">{{ section.count }}</span></h2>
+              {% if section.category %}<a href="{% url 'category-detail' section.category.pk %}">说明与操作历史</a>{% endif %}
+              <a href="?material_type={{ material_type }}&amp;category={{ section.key }}">查看本主题全部 {{ section.count }} 份 →</a>
+            </div>
+            <div class="paper-list">{% for p in section.papers %}{% include 'library/paper_row.html' %}{% endfor %}</div>
+          </section>
+        {% endfor %}
+      {% endif %}
+      <p class="library-foot">评分分别计算，未评分不计入均值</p>
+    </div>
+  </div>
+</main>
+{% if paper_reaction_states %}
+  {{ paper_reaction_states|json_script:'paper-reaction-states' }}
+  <div id="paper-reaction-popover" class="paper-reaction-popover" role="group" aria-label="选择论文表情" hidden>
+    <button type="button" data-paper-reaction-search aria-label="搜索表情" aria-haspopup="dialog" aria-controls="reaction-picker">搜索</button>
+    <div class="paper-reaction-options"></div>
+  </div>
+  {% include 'library/reaction_picker.html' %}
+{% endif %}
+{% endblock %}

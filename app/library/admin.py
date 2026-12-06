@@ -27,9 +27,46 @@ class AccountAdmin(UserAdmin):
         super().save_model(request,obj,form,change)
     def has_delete_permission(self,request,obj=None): return False
 
+class CategoryMetadataForm(forms.ModelForm):
+    version_token=forms.IntegerField(widget=forms.HiddenInput,required=False)
+    class Meta:
+        model=Category
+        fields=('name','description','sort_order','version_token')
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        self.initial['version_token']=self.instance.version
+    def clean(self):
+        values=super().clean()
+        if self.instance.pk and values.get('version_token')!=Category.objects.get(pk=self.instance.pk).version:
+            raise forms.ValidationError('分类已被修改，请刷新后核对最新内容。')
+        return values
+    def clean_name(self):
+        from .vocabulary import clean_tag
+        from .models import tag_name
+        try:name=clean_tag(self.cleaned_data['name'])
+        except ValueError as error:raise forms.ValidationError(str(error))
+        if any(tag_name(item.name).casefold()==name.casefold() for item in Category.objects.exclude(pk=self.instance.pk)):
+            raise forms.ValidationError('同名分类已存在，请使用现有分类。')
+        return name
+    def clean_description(self):
+        from .category_policy import description_value
+        try:return description_value(self.cleaned_data['description'])
+        except ValueError as error:raise forms.ValidationError(str(error))
+
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display=('name','sort_order')
+    form=CategoryMetadataForm
+    list_display=('name','creator','sort_order')
+    readonly_fields=('creator','created_at','version')
+    def save_model(self,request,obj,form,change):
+        if not change:
+            obj.creator=request.user;obj.created_at=timezone.now()
+            super().save_model(request,obj,form,change)
+        else:
+            from .category_policy import update_category
+            updated=update_category(obj,obj.name,obj.description,request.user,form.cleaned_data['version_token'])
+            Category.objects.filter(pk=obj.pk).update(sort_order=obj.sort_order)
+            obj.version=updated.version
     list_per_page=20
     def has_delete_permission(self,request,obj=None): return False
 
@@ -55,13 +92,11 @@ class TagAdmin(admin.ModelAdmin):
         target=request.POST.get('target')
         if request.POST.get('confirm_merge') and target and any(str(t.pk)==target and t.active for t in choices):
             ids=[t.pk for t in choices if str(t.pk)!=target]
-            with transaction.atomic():
-                through=Paper.tags.through
-                papers=through.objects.filter(tag_id__in=ids).values_list('paper_id',flat=True).distinct()
-                through.objects.bulk_create([through(paper_id=p,tag_id=int(target)) for p in papers],ignore_conflicts=True)
-                through.objects.filter(tag_id__in=ids).delete()
-                Tag.objects.filter(pk__in=ids).update(active=False)
-            self.message_user(request,'标签已合并，原词条已停用；论文内容和批注未改变。');return
+            from .tag_merge import merge_tags
+            try:merge_tags(ids,int(target))
+            except ValueError as error:
+                self.message_user(request,str(error),level='error');return
+            self.message_user(request,'标签已合并，候选 ID 随目标保留；每篇最近一次人工增删决定继续生效，原词条已停用。');return
         return TemplateResponse(request,'admin/tag_merge.html',{**self.admin_site.each_context(request),
             'title':'合并标签','choices':choices,'opts':self.model._meta,'action_checkbox_name':admin.helpers.ACTION_CHECKBOX_NAME})
     def has_delete_permission(self,request,obj=None): return False
@@ -69,7 +104,10 @@ class TagAdmin(admin.ModelAdmin):
 class PaperMetadataForm(forms.ModelForm):
     class Meta:
         model=Paper
-        fields=('title_en','title_zh','categories','tags','authors','year','note','source_url','visible')
+        fields=('title_en','title_zh','material_type','categories','tags','authors','year','note','source_url','visible')
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        self.fields['categories'].required=False
     def clean_tags(self):
         tags=self.cleaned_data['tags']
         if tags.count()>5: raise forms.ValidationError('最多选择5个标签。')
@@ -84,8 +122,9 @@ class PaperMetadataForm(forms.ModelForm):
 @admin.register(Paper)
 class PaperAdmin(admin.ModelAdmin):
     form=PaperMetadataForm
-    list_display=('title_zh','visible','created_at')
-    fields=('title_en','title_zh','categories','tags','authors','year','note','source_url','visible','profile','raw_hash','content_hash')
+    list_display=('title_zh','material_type','visible','created_at')
+    list_filter=('material_type',)
+    fields=('title_en','title_zh','material_type','categories','tags','authors','year','note','source_url','visible','profile','raw_hash','content_hash')
     readonly_fields=('profile','raw_hash','content_hash')
     filter_horizontal=('categories','tags')
     def has_add_permission(self,request): return False

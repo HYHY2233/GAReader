@@ -22,7 +22,10 @@ def is_anonymous_reader(user):
 
 
 def reader_identity(request):
-    return {'anonymous_reader': is_anonymous_reader(request.user),'reader_instance':settings.CONFIG['instance_id']}
+    from .build_info import build_id
+    from .category_policy import registered_reader
+    return {'can_create_categories':registered_reader(request.user),'anonymous_reader': is_anonymous_reader(request.user),'reader_instance':settings.CONFIG['instance_id'],
+            'reader_build': build_id()}
 
 
 COOKIE_SALT = 'paper-library.anonymous-identity.v1'

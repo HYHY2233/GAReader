@@ -1,0 +1,13 @@
+<div id="article-feedback" class="article-feedback article-ratings-wrap">
+  <section id="article-ratings" aria-labelledby="article-ratings-title" aria-describedby="rating-identity">
+    <div class="feedback-heading rating-heading">
+      <h2 id="article-ratings-title" tabindex="-1">读者评分</h2>
+      <div class="rating-heading-actions">
+        <span id="rating-status" role="status" aria-live="polite"></span>
+        <button id="rating-refresh" type="button" aria-label="刷新评分">刷新</button>
+      </div>
+    </div>
+    <p id="rating-identity" hidden>本次评分身份：{{ user.first_name|default:user.username }}{% if anonymous_reader %} · 临时身份{% endif %}</p>
+    <div id="rating-rows"></div>
+  </section>
+</div>

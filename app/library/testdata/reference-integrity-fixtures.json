@@ -1,0 +1,40 @@
+{
+  "format": "gareader.extraction-regression-fixtures",
+  "scope": "E01 Latin references; apply prose heuristics only, never equations/symbol tables",
+  "cases": [
+    {
+      "name": "ref-39-old",
+      "expected_codes": [
+        "SOURCE_LATIN_FRAGMENTATION"
+      ],
+      "text": "[39] J co . n B tr r o em l e o r f , a K . f H ix . e G d . -b R e ä d t z r e e , a K ct . o r S u f n o d r m p a o c w h e e r r - , t o C -g O a 2 s m ap e p th li a c n a a ti t o io n n s, : A O I p C t h im E a J l . st 6 a 3 r t- ( u 1 p ) (2017) 23–31, http://dx.doi.org/10.1002/aic.15496."
+    },
+    {
+      "name": "ref-60-old",
+      "expected_codes": [
+        "SOURCE_LATIN_FRAGMENTATION"
+      ],
+      "text": "[60] J. Bremer, Advanced Operating Strategies for Non-Isothermal Fixed-Bed Reactors E Fa x c e u m lt p y l if o i f e d P r f o o c r e s C s O a 2 n d M S e y t s h t a e n m a s t io E n n , g i O ne tt e o ri n v g o , n 2 0 G 2 u 0 e , r i h c t k t e p :/ U / n d i x v .d er o s i i . t o y r g M /1 a 0 g . d 2 e 5 b 6 u 7 r 3 g / , 36442."
+    },
+    {
+      "name": "ref-39-repaired",
+      "expected_codes": [],
+      "text": "[39] J. Bremer, K.H.G. Rätze, K. Sundmacher, CO2 methanation: Optimal start-up control of a fixed-bed reactor for power-to-gas applications, AIChE J. 63 (1) (2017) 23–31, http://dx.doi.org/10.1002/aic.15496."
+    },
+    {
+      "name": "ref-60-repaired",
+      "expected_codes": [],
+      "text": "[60] J. Bremer, Advanced Operating Strategies for Non-Isothermal Fixed-Bed Reactors Exemplified for CO2 Methanation, Otto von Guericke University Magdeburg, Faculty of Process and Systems Engineering, 2020, http://dx.doi.org/10.25673/36442."
+    },
+    {
+      "name": "ref-55-readable-german-accents",
+      "expected_codes": [],
+      "text": "[55] E. Tsotsas, M11 Wärmeleitfähigkeit von Schüttschichten, in: P. Stephan, S. Kabelac, M. Kind, D. Mewes, K. Schaber, T. Wetzel (Eds.), VDI-Wärmeatlas, Springer Berlin Heidelberg, Berlin, Heidelberg, 2019, pp. 1831–1843."
+    },
+    {
+      "name": "ref-01-many-author-initials",
+      "expected_codes": [],
+      "text": "[1] W.I.F. David, G.D. Agnew, R. Bañares-Alcántara, J. Barth, J. Bøgild Hansen, P. Bréquigny, M. de Joannon, S. Fürstenberg Stott, C. Fürstenberg Stott, A. Guati-Rojo, M. Hatzell, D.R. MacFarlane, J.W. Makepeace, E. Mastorakos, F. Mauss, A.J. Medford, C. Mounaïm-Rousselle, D.A. Nowicki, M.A. Picciani, R.S. Postma, K.H.R. Rouwenhorst, P. Sabia, N. Salmon, A.N. Simonov, C. Smith, L. Torrente-Murciano, A. Valera-Medina, 2023 Roadmap on ammonia as a carbon-free fuel, J. Phys.: Energy 6 (2) (2023) 021501, http://dx.doi.org/10.1088/2515-7655/ad0a3a."
+    }
+  ]
+}

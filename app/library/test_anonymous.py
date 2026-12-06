@@ -136,7 +136,7 @@ class AnonymousEntryTests(TestCase):
             response = self.client.get(f'/papers/{paper.pk}/')
         self.assertContains(response, f'本次评分身份：{user.first_name}')
         self.assertContains(response, f'本次评论昵称：{user.first_name}')
-        self.assertContains(self.client.get('/upload/'), '标准双语 HTML')
+        self.assertContains(self.client.get('/upload/paper/'), '生成任务包')
 
     def test_fixed_accounts_still_use_separate_password_login(self):
         password = secrets.token_urlsafe(20)

@@ -1,0 +1,95 @@
+{
+  "time": "2026-10-20T09:38:28.285437+00:00",
+  "status": "PASS",
+  "tables": {
+    "auth_group": {
+      "rows": 0,
+      "values_unchanged": true
+    },
+    "auth_group_permissions": {
+      "rows": 0,
+      "values_unchanged": true
+    },
+    "auth_permission": {
+      "rows": 56,
+      "values_unchanged": true
+    },
+    "auth_user": {
+      "rows": 3,
+      "values_unchanged": true
+    },
+    "auth_user_groups": {
+      "rows": 0,
+      "values_unchanged": true
+    },
+    "auth_user_user_permissions": {
+      "rows": 0,
+      "values_unchanged": true
+    },
+    "django_admin_log": {
+      "rows": 0,
+      "values_unchanged": true
+    },
+    "django_content_type": {
+      "rows": 14,
+      "values_unchanged": true
+    },
+    "django_migrations": {
+      "rows": 23,
+      "values_unchanged": true
+    },
+    "django_session": {
+      "before": 14,
+      "after": 0,
+      "reason": "Fresh instance requires login."
+    },
+    "library_annotationanchor": {
+      "rows": 16,
+      "values_unchanged": true
+    },
+    "library_category": {
+      "rows": 3,
+      "values_unchanged": true
+    },
+    "library_comment": {
+      "rows": 19,
+      "values_unchanged": true
+    },
+    "library_paper": {
+      "rows": 7,
+      "values_unchanged": true
+    },
+    "library_paper_categories": {
+      "rows": 7,
+      "values_unchanged": true
+    },
+    "library_paper_tags": {
+      "rows": 5,
+      "values_unchanged": true
+    },
+    "library_paperrevision": {
+      "rows": 8,
+      "values_unchanged": true
+    },
+    "library_preparation": {
+      "rows": 13,
+      "values_unchanged": true
+    },
+    "library_rating": {
+      "rows": 0,
+      "values_unchanged": true
+    },
+    "library_tag": {
+      "rows": 13,
+      "values_unchanged": true
+    },
+    "sqlite_sequence": {
+      "rows": 11,
+      "values_unchanged": true
+    }
+  },
+  "unchanged_paper_files": 175,
+  "papers": 7,
+  "revisions": 8,
+  "new_instance": true
+}

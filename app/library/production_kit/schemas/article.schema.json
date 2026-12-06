@@ -1,0 +1,1353 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "gareader.article"
+    },
+    "version": {
+      "enum": [
+        "1.0",
+        "1.1",
+        "1.2"
+      ]
+    },
+    "document_key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+    },
+    "mode": {
+      "enum": [
+        "zh_original",
+        "translated"
+      ]
+    },
+    "source_language": {
+      "type": "string",
+      "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$"
+    },
+    "title": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "zh": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "zh"
+      ]
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    },
+    "year": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1500,
+      "maximum": 2300
+    },
+    "doi": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "full",
+            "explicit_partial"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "description"
+      ]
+    },
+    "is_demo": {
+      "type": "boolean"
+    },
+    "suggested_tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "primary",
+              "authoring",
+              "supplement",
+              "derived_preview",
+              "ocr_derivative"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$"
+          },
+          "media_type": {
+            "enum": [
+              "application/pdf",
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "page_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "derived_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "path",
+          "role",
+          "language",
+          "media_type",
+          "sha256",
+          "page_count",
+          "derived_from"
+        ]
+      },
+      "minItems": 1
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+          },
+          "kind": {
+            "enum": [
+              "heading",
+              "paragraph",
+              "list_item",
+              "figure",
+              "table",
+              "equation",
+              "note",
+              "reference",
+              "footnote"
+            ]
+          },
+          "text": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "source": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "t": {
+                          "enum": [
+                            "text",
+                            "strong",
+                            "em",
+                            "sup",
+                            "sub",
+                            "code"
+                          ]
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "t",
+                        "value"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "t": {
+                          "const": "math"
+                        },
+                        "mathml": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "alt": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "t",
+                        "mathml",
+                        "alt"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "t": {
+                          "const": "xref"
+                        },
+                        "target": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "t",
+                        "target",
+                        "label"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "t": {
+                          "const": "link"
+                        },
+                        "url": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "t",
+                        "url",
+                        "label"
+                      ]
+                    }
+                  ]
+                },
+                "minItems": 1
+              },
+              "zh": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "t": {
+                              "enum": [
+                                "text",
+                                "strong",
+                                "em",
+                                "sup",
+                                "sub",
+                                "code"
+                              ]
+                            },
+                            "value": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "t",
+                            "value"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "t": {
+                              "const": "math"
+                            },
+                            "mathml": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "alt": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "t",
+                            "mathml",
+                            "alt"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "t": {
+                              "const": "xref"
+                            },
+                            "target": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+                            },
+                            "label": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "t",
+                            "target",
+                            "label"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "t": {
+                              "const": "link"
+                            },
+                            "url": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "label": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "t",
+                            "url",
+                            "label"
+                          ]
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  }
+                ]
+              }
+            },
+            "required": [
+              "source",
+              "zh"
+            ]
+          },
+          "source_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source_id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+                },
+                "page_index": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "locator": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "quote": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "precision": {
+                  "enum": [
+                    "page",
+                    "block",
+                    "unmapped"
+                  ]
+                }
+              },
+              "required": [
+                "source_id",
+                "page_index",
+                "locator",
+                "precision"
+              ]
+            },
+            "minItems": 0
+          },
+          "provenance": {
+            "enum": [
+              "source",
+              "editorial"
+            ]
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "asset": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "alt": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "path",
+              "alt"
+            ]
+          },
+          "math": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "mathml": {
+                "type": "string",
+                "minLength": 1
+              },
+              "alt": {
+                "type": "string",
+                "minLength": 1
+              },
+              "latex": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "mathml",
+              "alt",
+              "latex"
+            ]
+          },
+          "table": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "cols": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "cells": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "row": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "col": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "rowspan": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "colspan": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "header": {
+                      "type": "boolean"
+                    },
+                    "text": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "source": {
+                          "type": "array",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "t": {
+                                    "enum": [
+                                      "text",
+                                      "strong",
+                                      "em",
+                                      "sup",
+                                      "sub",
+                                      "code"
+                                    ]
+                                  },
+                                  "value": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "t",
+                                  "value"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "t": {
+                                    "const": "math"
+                                  },
+                                  "mathml": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "alt": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "t",
+                                  "mathml",
+                                  "alt"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "t": {
+                                    "const": "xref"
+                                  },
+                                  "target": {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+                                  },
+                                  "label": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "t",
+                                  "target",
+                                  "label"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "t": {
+                                    "const": "link"
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "label": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "t",
+                                  "url",
+                                  "label"
+                                ]
+                              }
+                            ]
+                          },
+                          "minItems": 1
+                        },
+                        "zh": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "oneOf": [
+                                  {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "t": {
+                                        "enum": [
+                                          "text",
+                                          "strong",
+                                          "em",
+                                          "sup",
+                                          "sub",
+                                          "code"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "t",
+                                      "value"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "t": {
+                                        "const": "math"
+                                      },
+                                      "mathml": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "alt": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "t",
+                                      "mathml",
+                                      "alt"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "t": {
+                                        "const": "xref"
+                                      },
+                                      "target": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+                                      },
+                                      "label": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "t",
+                                      "target",
+                                      "label"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "t": {
+                                        "const": "link"
+                                      },
+                                      "url": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "label": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "t",
+                                      "url",
+                                      "label"
+                                    ]
+                                  }
+                                ]
+                              },
+                              "minItems": 1
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "source",
+                        "zh"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "row",
+                    "col",
+                    "rowspan",
+                    "colspan",
+                    "header",
+                    "text"
+                  ]
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "rows",
+              "cols",
+              "cells"
+            ]
+          },
+          "equation_notes": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "summary": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "zh": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1200
+                  },
+                  "basis": {
+                    "enum": [
+                      "source",
+                      "explanation",
+                      "unknown"
+                    ]
+                  },
+                  "source_refs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "source_id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+                        },
+                        "page_index": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "locator": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "quote": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "precision": {
+                          "enum": [
+                            "page",
+                            "block",
+                            "unmapped"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "source_id",
+                        "page_index",
+                        "locator",
+                        "precision"
+                      ]
+                    },
+                    "minItems": 0,
+                    "maxItems": 8
+                  }
+                },
+                "required": [
+                  "zh",
+                  "basis",
+                  "source_refs"
+                ]
+              },
+              "symbols": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "symbol": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "meaning_zh": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 400
+                    },
+                    "unit": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "context_zh": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "basis": {
+                      "enum": [
+                        "source",
+                        "explanation",
+                        "unknown"
+                      ]
+                    },
+                    "source_refs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "source_id": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+                          },
+                          "page_index": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          },
+                          "locator": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "quote": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "precision": {
+                            "enum": [
+                              "page",
+                              "block",
+                              "unmapped"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "source_id",
+                          "page_index",
+                          "locator",
+                          "precision"
+                        ]
+                      },
+                      "minItems": 0,
+                      "maxItems": 8
+                    }
+                  },
+                  "required": [
+                    "symbol",
+                    "meaning_zh",
+                    "unit",
+                    "basis",
+                    "source_refs"
+                  ]
+                }
+              },
+              "steps": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "zh": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1200
+                    },
+                    "basis": {
+                      "enum": [
+                        "source",
+                        "explanation",
+                        "unknown"
+                      ]
+                    },
+                    "source_refs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "source_id": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+                          },
+                          "page_index": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          },
+                          "locator": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "quote": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "precision": {
+                            "enum": [
+                              "page",
+                              "block",
+                              "unmapped"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "source_id",
+                          "page_index",
+                          "locator",
+                          "precision"
+                        ]
+                      },
+                      "minItems": 0,
+                      "maxItems": 8
+                    }
+                  },
+                  "required": [
+                    "zh",
+                    "basis",
+                    "source_refs"
+                  ]
+                }
+              },
+              "conditions": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "zh": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1200
+                    },
+                    "basis": {
+                      "enum": [
+                        "source",
+                        "explanation",
+                        "unknown"
+                      ]
+                    },
+                    "source_refs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "source_id": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+                          },
+                          "page_index": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          },
+                          "locator": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "quote": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "precision": {
+                            "enum": [
+                              "page",
+                              "block",
+                              "unmapped"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "source_id",
+                          "page_index",
+                          "locator",
+                          "precision"
+                        ]
+                      },
+                      "minItems": 0,
+                      "maxItems": 8
+                    }
+                  },
+                  "required": [
+                    "zh",
+                    "basis",
+                    "source_refs"
+                  ]
+                }
+              }
+            }
+          },
+          "equation_original": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "source_refs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "source_id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9._-]{0,95}$"
+                    },
+                    "page_index": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "locator": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "quote": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "precision": {
+                      "enum": [
+                        "page",
+                        "block",
+                        "unmapped"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "source_id",
+                    "page_index",
+                    "locator",
+                    "precision"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 8
+              }
+            },
+            "required": [
+              "path",
+              "source_refs"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "text",
+          "source_refs",
+          "provenance"
+        ]
+      },
+      "minItems": 1
+    },
+    "tags": {
+      "type": "array",
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "chemical-engineering",
+          "reaction-engineering",
+          "catalysis",
+          "ammonia",
+          "hydrogen-production",
+          "hydrogen-storage",
+          "process-simulation",
+          "cfd",
+          "heat-mass-transfer",
+          "separation",
+          "thermodynamics",
+          "control-optimization",
+          "energy"
+        ]
+      }
+    },
+    "tag_vocabulary_version": {
+      "const": "2026.10.1"
+    },
+    "document_type": {
+      "enum": [
+        "paper",
+        "specification",
+        "software_manual",
+        "other"
+      ]
+    },
+    "page_keywords": {
+      "type": "array",
+      "maxItems": 20000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "page_index",
+          "after_unit",
+          "terms"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "page_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "after_unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "terms": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source",
+                "zh"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+                },
+                "zh": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "document_key",
+    "mode",
+    "source_language",
+    "title",
+    "authors",
+    "year",
+    "doi",
+    "scope",
+    "is_demo",
+    "suggested_tags",
+    "sources",
+    "units"
+  ],
+  "dependentRequired": {
+    "tags": [
+      "tag_vocabulary_version"
+    ],
+    "tag_vocabulary_version": [
+      "tags"
+    ]
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gareader:article:1.2",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "version": {
+            "const": "1.0"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "units": {
+            "items": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "equation_notes"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "equation_original"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "document_type"
+        ],
+        "properties": {
+          "document_type": {
+            "const": "specification"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "page_keywords"
+        ],
+        "properties": {
+          "version": {
+            "const": "1.2"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "page_keywords"
+        ]
+      },
+      "then": {
+        "required": [
+          "document_type"
+        ],
+        "properties": {
+          "document_type": {
+            "const": "specification"
+          },
+          "version": {
+            "const": "1.2"
+          }
+        }
+      }
+    }
+  ]
+}

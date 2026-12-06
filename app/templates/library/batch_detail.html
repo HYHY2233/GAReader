@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}批次进度 · GAReader{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'packages.css' %}"><script src="{% static 'batches.js' %}" defer></script>{% endblock %}
+{% block content %}<main class="form-sheet package-sheet" data-batch-detail data-batch-id="{{ job.id }}">
+{% csrf_token %}<a class="upload-back" href="{% url 'upload' %}">← 返回上传</a><h1>{% if job.kind == 'task' %}{{ task_label }}翻译任务包{% else %}逐份核对结果{% endif %}</h1>
+<p data-batch-summary role="status" aria-live="polite"></p><progress data-batch-total max="100" value="0" aria-label="批次进度"></progress>
+<p data-batch-message role="status"></p><div class="batch-actions"><a class="button primary" data-batch-download hidden>下载整批任务包</a><button type="button" data-batch-cancel hidden>取消未完成项</button><button type="button" data-batch-retry hidden>继续中断的处理</button><a class="button" data-batch-reupload hidden>重新选择文件</a></div>
+<div data-batch-items></div>
+<noscript><p>请启用 JavaScript 查看此批次的进度和逐份操作。</p></noscript>
+{{ batch_state|json_script:'batch-state' }}
+</main>{% endblock %}

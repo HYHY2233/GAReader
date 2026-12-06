@@ -1,0 +1,5 @@
+{% load static reaction_picker %}
+{% reader_reaction_catalog as reaction_catalog %}{{ reaction_catalog|json_script:'reader-reaction-catalog' }}
+<script src="{% static 'reader-reactions.js' %}" data-asset-base="{% get_static_prefix %}reaction-original/" defer></script>
+<script src="{% static 'reaction-original.js' %}" data-player-src="{% static 'reaction-original/lottie.min.js' %}" data-asset-base="{% get_static_prefix %}reaction-original/" defer></script>
+<link rel="stylesheet" href="{% static 'reaction-original.css' %}">

@@ -11,4 +11,12 @@
 
 历史交接文档、个人环境信息、中间翻译稿和运行数据不属于本公开源码包。
 
+v5 的固定制作材料 `app/library/production_kit/`、中文演示结果
+`app/resources/v5/zh_standard.gareader.zip` 和 `specs/v5/` 来自用户提供的
+`GAReader_v5_Codex_and_Chinese_Example.zip`（SHA-256：
+`73b282010b542da96807b2b463a1f1f7d9d53adf870f16015c01fe83a95e2b4c`）。
+中文材料是原创格式演示，明确不是已发表论文或真实装置数据。参考包中的旧验收记录
+不代表本站已经通过验收；本轮独立运行结果记录在 `APP_TEST_REPORT.md`。
+扫描输入与黄金答案只用于隔离验收，不进入正式论文库。
+
 技术文档：[Django 5.2](https://docs.djangoproject.com/en/5.2/)、[Waitress](https://docs.pylonsproject.org/projects/waitress/en/stable/)、[WhiteNoise](https://whitenoise.readthedocs.io/en/stable/django.html)、[MDN Window.open](https://developer.mozilla.org/en-US/docs/Web/API/Window/open)。

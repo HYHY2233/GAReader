@@ -1,0 +1,24 @@
+<div class="article-feedback article-comments-wrap">
+  <section id="article-comments" aria-labelledby="article-comments-title">
+    <div class="feedback-heading">
+      <h2 id="article-comments-title" tabindex="-1">文章评论 <span id="comment-count" class="feedback-count"></span></h2>
+      <div class="feedback-controls">
+        <button id="comment-toggle" type="button" aria-controls="comment-list" aria-expanded="false" hidden>展开全部评论</button>
+        <button id="comment-refresh" type="button">刷新评论</button>
+        <button id="comment-write" class="primary" type="button" aria-controls="comment-form" aria-expanded="false">写评论</button>
+      </div>
+    </div>
+    <p class="muted feedback-hint">右键或长按一条评论可添加表情。</p>
+    <form id="comment-form" hidden>
+      <p class="feedback-identity">本次评论昵称：{{ user.first_name|default:user.username }}{% if anonymous_reader %} · 临时身份{% endif %}</p>
+      <label for="comment-body">写下你的看法</label>
+      <textarea id="comment-body" maxlength="5000" rows="4" required placeholder="这篇文章带给你哪些启发或疑问？"></textarea>
+      <p id="reply-state" role="status"></p>
+      <div class="feedback-actions"><button class="primary">发表评论</button><button type="button" id="cancel-comment">取消</button></div>
+    </form>
+    <p id="comment-status" role="status" aria-live="polite"></p>
+    <p id="comment-load-status" role="status" aria-live="polite"></p>
+    <p id="comment-empty" class="feedback-empty" hidden>还没有文章评论，欢迎留下第一条看法。</p>
+    <div id="comment-list"></div>
+  </section>
+</div>

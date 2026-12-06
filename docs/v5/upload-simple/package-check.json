@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "files": 26,
+  "source_bytes_preserved": true,
+  "self_contained_instructions": true,
+  "prompt_matches_task": true,
+  "language_hint": "auto",
+  "kit_version": "1.0.1-gareader-v5",
+  "entrypoint": "START_HERE.md"
+}

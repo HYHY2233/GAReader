@@ -1,0 +1,9 @@
+{
+  "time": "2026-10-20T09:47:29.356565+00:00",
+  "status": "PASS",
+  "build": "v5-9650ae5d6908",
+  "login_status": 200,
+  "configuration_unchanged": true,
+  "listen": "127.0.0.1:8000",
+  "formal_data_write_tests": false
+}

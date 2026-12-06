@@ -4,6 +4,8 @@
   const $=id=>document.getElementById(id);
   const container=$('pdf-reader'),pagesRoot=$('pdf-pages'),reader=core.reader;
   const pages=new Map();let pdfjs,documentPDF,loading,observer,scale=1,rotation=0,fit='width',generation=0,jumpEpoch=0;
+  const pdfLabel=core.manifest?.pdf_label||'原版 PDF';
+  let resizeTimer=null,resizeWork=Promise.resolve();
   const base=`/api/papers/${reader.dataset.paper}/revisions/${reader.dataset.revision}/pdf/`;
   function status(text){$('pdf-status').textContent=text;}
   function currentPage(){
@@ -36,7 +38,7 @@
     try {
       if(info.task){info.task.cancel();try{await info.task.promise;}catch{}}
       info.textTask?.cancel();info.section.querySelector('.pdf-no-text')?.remove();info.surface.replaceChildren();dimensions(info);
-      const canvas=document.createElement('canvas');canvas.setAttribute('aria-label',`原版 PDF 第 ${info.index+1} 页`);
+      const canvas=document.createElement('canvas');canvas.setAttribute('aria-label',`${pdfLabel}第 ${info.index+1} 页`);
       const ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(16_000_000/(info.viewport.width*info.viewport.height)));
       canvas.width=Math.ceil(info.viewport.width*ratio);canvas.height=Math.ceil(info.viewport.height*ratio);
       canvas.style.width=info.viewport.width+'px';canvas.style.height=info.viewport.height+'px';
@@ -61,12 +63,12 @@
     if(loading)return loading;
     if(documentPDF)return documentPDF;
     loading=(async()=>{
-      status('正在加载原版 PDF…');$('pdf-retry').hidden=true;
+      status(`正在加载${pdfLabel}…`);$('pdf-retry').hidden=true;
       pdfjs=await import(reader.dataset.pdfLibrary);pdfjs.GlobalWorkerOptions.workerSrc=reader.dataset.pdfWorker;
       const response=await fetch(base,{credentials:'same-origin'});
       if(!response.ok){let detail;try{detail=await response.json();}catch{}throw Error(response.status===401?'登录已失效，请重新登录后读取原版 PDF。':detail?.error||'原版 PDF 无法读取，请确认文件后重试。');}
       const bytes=await response.arrayBuffer();
-      const sha=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');
+      const sha=await core.sha256Hex(bytes);
       if(sha!==core.manifest?.pdf_sha256)throw Error('PDF 来源校验失败，未使用旧坐标。');
       const assets=reader.dataset.pdfAssets;
       documentPDF=await pdfjs.getDocument({data:new Uint8Array(bytes),cMapUrl:assets+'cmaps/',cMapPacked:true,
@@ -92,7 +94,7 @@
       $('pdf-page-total').textContent='/ '+documentPDF.numPages;$('pdf-page-number').max=documentPDF.numPages;
       const target=Math.min(documentPDF.numPages-1,core.position.pdf_page||0);
       await renderPage(pages.get(target));$('pdf-page-number').value=target+1;
-      status('原版 PDF · '+documentPDF.numPages+' 页');return documentPDF;
+      status(pdfLabel+' · '+documentPDF.numPages+' 页');return documentPDF;
     })().catch(error=>{status(error.message||'PDF 加载失败。');$('pdf-retry').hidden=false;loading=null;documentPDF=null;throw error;});
     return loading;
   }
@@ -105,12 +107,17 @@
   }
   async function rerender(){
     if(!documentPDF)return;
-    const selected=currentPage();generation++;
+    const saved=capturePosition();generation++;const token=generation;
     if(fit)fitScale();
     for(const info of pages.values()){
       info.task?.cancel();info.textTask?.cancel();info.surface.replaceChildren();info.rendered=-1;info.rendering=null;dimensions(info);
     }
-    await jump(selected);
+    await jump(saved.page,{scroll:false});
+    if(token!==generation||core.view!=='pdf')return;
+    const restored=pages.get(saved.page),bounds=restored.surface.getBoundingClientRect();
+    const point=saved.point?restored.viewport.convertToViewportPoint(...saved.point):[0,0];
+    container.scrollLeft+=bounds.left+point[0]-container.getBoundingClientRect().left;
+    window.scrollTo({top:scrollY+bounds.top+point[1]-document.querySelector('.readerbar').getBoundingClientRect().bottom-12,behavior:'instant'});
     for(const info of pages.values()){
       const rect=info.section.getBoundingClientRect();if(rect.bottom>-500&&rect.top<innerHeight+700)renderPage(info);
     }
@@ -144,16 +151,22 @@
     }
     if(!segments.length)throw Error('请在 PDF 文字层选择文字；扫描页可使用整页批注。');
     if(segments.length>32)throw Error('一次最多批注 32 个页面片段。');
-    return {revision_id:reader.dataset.revision,created_view:'pdf',source_language:'en',kind:'pdf_text',
+    return {revision_id:reader.dataset.revision,created_view:'pdf',source_language:core.manifest.source_language||'en',kind:'pdf_text',
       pdf_sha256:core.manifest.pdf_sha256,coordinate_system:'pdf-user-space',segments};
   }
   async function locate(projection,{isCurrent=()=>core.view==='pdf'}={}){
-    await load();if(!isCurrent())return;await jump(projection.page_index,{isCurrent});if(!isCurrent())return;
+    await load();if(!isCurrent())return;
+    // Opening a local card can reserve a gutter. Complete its fit-width resize
+    // before jumping, so a delayed resize cannot pull the reader to another page.
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    clearTimeout(resizeTimer);resizeTimer=null;await resizeWork;
+    if(fit){const previous=scale;fitScale();if(Math.abs(previous-scale)>.0001)await rerender();}
+    if(!isCurrent())return;await jump(projection.page_index,{isCurrent});if(!isCurrent())return;
     const rect=projectedRects(projection)[0];if(!rect)return;
     const bounds=container.getBoundingClientRect();
     if(rect.left<bounds.left||rect.right>bounds.right)container.scrollLeft+=rect.left-bounds.left-45;
     const top=document.querySelector('.readerbar').getBoundingClientRect().bottom;
-    window.scrollTo({top:scrollY+rect.top-top-65,behavior:'instant'});core.emitLayout();
+    window.scrollTo({top:scrollY+rect.top-top-(innerHeight-top<360?10:65),behavior:'instant'});core.emitLayout();
   }
   function capturePosition(){
     const page=currentPage(),info=pages.get(page);if(!info)return {page};
@@ -180,8 +193,9 @@
   for(const id of ['pdf-page-number','pdf-scale'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.dispatchEvent(new Event('change'));}});
   $('pdf-fit-width').addEventListener('click',()=>{fit='width';rerender();});$('pdf-fit-page').addEventListener('click',()=>{fit='page';rerender();});
   $('pdf-rotate').addEventListener('click',()=>{rotation=(rotation+90)%360;status(`旋转 ${rotation}°`);rerender();});
-  let resizeTimer;window.addEventListener('resize',()=>{if(core.view==='pdf'&&fit){clearTimeout(resizeTimer);resizeTimer=setTimeout(rerender,160);}});
-  if(window.ResizeObserver){let width=0;new ResizeObserver(()=>{const next=container.clientWidth;if(next&&next!==width){width=next;if(core.view==='pdf'&&fit){clearTimeout(resizeTimer);resizeTimer=setTimeout(rerender,160);}}}).observe(container);}
+  function scheduleResize(){clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{resizeTimer=null;resizeWork=rerender();},160);}
+  window.addEventListener('resize',()=>{if(core.view==='pdf'&&fit)scheduleResize();});
+  if(window.ResizeObserver){let width=0;new ResizeObserver(()=>{const next=container.clientWidth;if(next&&next!==width){width=next;if(core.view==='pdf'&&fit)scheduleResize();}}).observe(container);}
   window.addEventListener('scroll',()=>{if(core.view==='pdf')$('pdf-page-number').value=currentPage()+1;},{passive:true});
   container.addEventListener('scroll',()=>core.emitLayout(),{passive:true});
   if(core.view==='pdf')load().catch(()=>{});

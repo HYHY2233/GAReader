@@ -1,0 +1,35 @@
+{
+  "package_type": "gareader.result",
+  "package_version": "1.0",
+  "toolkit_version": "1.0.0-reference",
+  "article_file": "article.json",
+  "report_file": "quality/report.json",
+  "preview_file": "preview.html",
+  "files": [
+    {
+      "path": "article.json",
+      "bytes": 3182,
+      "sha256": "53ae68cb66a3ef876d0a5fd9b6fa6210ff8419f004bcf6f1f02ad0cba5a0d8cd"
+    },
+    {
+      "path": "preview.css",
+      "bytes": 5125,
+      "sha256": "6057644eac8ec84e667b18c6845ed650b4d514f8d170d3b3f8f849d7d873bf48"
+    },
+    {
+      "path": "preview.html",
+      "bytes": 8156,
+      "sha256": "c27a9667df1b7f252be3c649a3b948c95344f1f639126367cadf904e000bbd75"
+    },
+    {
+      "path": "quality/report.json",
+      "bytes": 605,
+      "sha256": "5066ceb1a62b76a44dad9ded927a409ed9ea1ba926c7dda2f3c876c4603ba009"
+    },
+    {
+      "path": "sources/original.pdf",
+      "bytes": 1744,
+      "sha256": "2dfccc98a31e9c30e3ef3f190f3755a579280404be5bbccf638dff1db3fd710a"
+    }
+  ]
+}

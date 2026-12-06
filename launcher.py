@@ -1,4 +1,4 @@
-"""Local install, service and offline maintenance. Never enables LAN access."""
+"""Local install and service; LAN requires explicit local configuration."""
 from __future__ import annotations
 import argparse
 import contextlib
@@ -60,17 +60,26 @@ def exclusive(data):
     finally:lock.release()
 
 def verify_data(data):
+    import re
     db=data/'db.sqlite3'
     if not db.is_file():raise RuntimeError('缺少数据库。')
     with contextlib.closing(sqlite3.connect(db)) as conn:
         if conn.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise RuntimeError('数据库完整性检查失败。')
         if conn.execute('PRAGMA foreign_key_check').fetchall():raise RuntimeError('数据库外键不一致。')
+        columns={row[1] for row in conn.execute('PRAGMA table_info(library_paper)')}
         for pk,raw_hash,content_hash,has_pdf,has_map in conn.execute('SELECT id,raw_hash,content_hash,has_pdf,has_map FROM library_paper'):
             folder=data/'papers'/str(uuid.UUID(pk))
+            standard='content_format' in columns and conn.execute('SELECT content_format FROM library_paper WHERE id=?',(pk,)).fetchone()[0]=='gareader.article-1.0'
+            if standard:
+                if not conn.execute('SELECT current_revision_id FROM library_paper WHERE id=?',(pk,)).fetchone()[0]:
+                    raise RuntimeError('标准论文缺少当前内容修订。')
+                # Standard articles live in immutable revisions. A legacy root,
+                # if present after an explicit upgrade, is retained verbatim.
+                if not (folder/'original.html').is_file():
+                    continue
             for name in ['original.html','body.html','nav.json','validation.json']:
                 if not (folder/name).is_file():raise RuntimeError('论文文件引用缺失：'+name)
             current=None
-            columns={row[1] for row in conn.execute('PRAGMA table_info(library_paper)')}
             if 'current_revision_id' in columns:
                 current=conn.execute('SELECT current_revision_id FROM library_paper WHERE id=?',(pk,)).fetchone()[0]
             if sha(folder/'original.html')!=raw_hash or not current and sha(folder/'body.html')!=content_hash:raise RuntimeError('论文内容哈希不符。')
@@ -80,15 +89,23 @@ def verify_data(data):
             for i in re.findall(r'@@IMAGE:(\d+)@@',(folder/'body.html').read_text(encoding='utf-8')):
                 if len(list(folder.glob('image-'+i+'.*')))!=1:raise RuntimeError('图片缺失。')
         if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='library_paperrevision'").fetchone():
+            revision_columns={row[1] for row in conn.execute('PRAGMA table_info(library_paperrevision)')}
             for rid,pid,content_hash,pdf_sha,manifest_sha in conn.execute('SELECT id,paper_id,content_hash,pdf_sha256,manifest_sha256 FROM library_paperrevision'):
                 folder=data/'papers'/str(uuid.UUID(pid))/'revisions'/str(uuid.UUID(rid))
-                for name in ['body.html','original.html','reader.html','nav.json','representation-manifest.json','alignment.json']:
+                standard='content_format' in revision_columns and conn.execute('SELECT content_format FROM library_paperrevision WHERE id=?',(rid,)).fetchone()[0]=='gareader.article-1.0'
+                original='article.json' if standard else 'original.html'
+                for name in ['body.html',original,'reader.html','nav.json','representation-manifest.json','alignment.json']:
                     if not (folder/name).is_file():raise RuntimeError('内容快照文件缺失：'+name)
                 if sha(folder/'body.html')!=content_hash or sha(folder/'representation-manifest.json')!=manifest_sha:raise RuntimeError('内容快照哈希不符。')
                 manifest=json.loads((folder/'representation-manifest.json').read_text(encoding='utf-8'))
                 for name,expected in manifest.get('assets',{}).items():
-                    if Path(name).name!=name or not (folder/name).is_file() or sha(folder/name)!=expected:raise RuntimeError('快照资产不一致：'+name)
-                for name,field in [('original.html','raw_hash'),('reader.html','reader_sha256'),('pdf-index.json','pdf_index_sha256')]:
+                    parts=name.split('/')
+                    invalid=(not name or '\\' in name or ':' in name or any(p in {'','.','..'} for p in parts)
+                             or not (folder/name).resolve().is_relative_to(folder.resolve())
+                             or any((folder/Path(*parts[:i])).is_symlink() for i in range(1,len(parts)+1)))
+                    if invalid or (not standard and len(parts)!=1) or not (folder/name).is_file() or sha(folder/name)!=expected:
+                        raise RuntimeError('快照资产不一致：'+name)
+                for name,field in [(original,'raw_hash'),('reader.html','reader_sha256'),('pdf-index.json','pdf_index_sha256')]:
                     if manifest.get(field) and sha(folder/name)!=manifest[field]:raise RuntimeError('快照资产哈希不符：'+name)
                 if pdf_sha and (not (folder/'original.pdf').exists() or sha(folder/'original.pdf')!=pdf_sha):raise RuntimeError('快照 PDF 哈希不符。')
                 for i in re.findall(r'@@IMAGE:(\d+)@@',(folder/'body.html').read_text(encoding='utf-8')):
@@ -259,8 +276,13 @@ def start(data,port):
         cleanup_staging()
         from config.wsgi import application
         from waitress import serve
-        print(f'论文库已启动：http://127.0.0.1:{port}/\n数据目录：{data}\n仅本机可访问。按 Ctrl+C 停止；关闭此窗口或休眠会中断访问。',flush=True)
-        serve(application,host='127.0.0.1',port=port,threads=6,max_request_body_size=160*1024**2,expose_tracebacks=False)
+        from django.conf import settings
+        addresses = ['127.0.0.1'] + ([settings.LAN_ADDRESS] if settings.LAN_ADDRESS else [])
+        print('论文库已启动：'+' '.join(f'http://{address}:{port}/' for address in addresses),flush=True)
+        # Only the local SSH client may supply the HTTPS scheme from Caddy.
+        proxy_options = ({'trusted_proxy': '127.0.0.1', 'trusted_proxy_headers': {'x-forwarded-proto'},
+                          'clear_untrusted_proxy_headers': True} if settings.PUBLIC_HOST else {})
+        serve(application,listen=' '.join(f'{address}:{port}' for address in addresses),threads=6,max_request_body_size=405*1024**2,expose_tracebacks=False,**proxy_options)
 
 def manage_account(data):
     with exclusive(data):
@@ -295,6 +317,8 @@ def revise(data, paper_id, html, pdf=None, mapping=None, without_pdf=False):
         from library.storage import write_bundle
         from library.revisions import ensure_revision, revision_dir
         paper=Paper.objects.get(pk=paper_id)
+        if paper.content_format == 'gareader.article-1.0':
+            raise RuntimeError('标准论文请在上传页面提交新的成品 ZIP 并选择新修订；旧 HTML 维护入口不能覆盖标准论文。')
         current=revision_dir(paper.current_revision) if paper.current_revision_id else data/'papers'/str(paper.id)
         raw=html.read_bytes()
         pdf_bytes=None if without_pdf else pdf.read_bytes() if pdf else (current/'original.pdf').read_bytes() if (current/'original.pdf').exists() else None

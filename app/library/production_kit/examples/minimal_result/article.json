@@ -1,0 +1,145 @@
+{
+  "format": "gareader.article",
+  "version": "1.0",
+  "document_key": "minimal-translated-example",
+  "mode": "translated",
+  "source_language": "en",
+  "title": {
+    "source": "A minimal reading example",
+    "zh": "最小阅读示例"
+  },
+  "authors": [
+    "GAReader example author"
+  ],
+  "year": 2026,
+  "doi": null,
+  "scope": {
+    "kind": "full",
+    "description": "One-page original format example; not research."
+  },
+  "is_demo": true,
+  "suggested_tags": [],
+  "sources": [
+    {
+      "id": "src-pdf",
+      "path": "sources/original.pdf",
+      "role": "primary",
+      "language": "en",
+      "media_type": "application/pdf",
+      "sha256": "2dfccc98a31e9c30e3ef3f190f3755a579280404be5bbccf638dff1db3fd710a",
+      "page_count": 1,
+      "derived_from": null
+    }
+  ],
+  "units": [
+    {
+      "id": "p-note",
+      "kind": "paragraph",
+      "text": {
+        "source": [
+          {
+            "t": "text",
+            "value": "Original demonstration material; not a published research paper."
+          }
+        ],
+        "zh": [
+          {
+            "t": "text",
+            "value": "原创演示材料，并非已发表科研论文。"
+          }
+        ]
+      },
+      "source_refs": [
+        {
+          "source_id": "src-pdf",
+          "page_index": 0,
+          "locator": "PDF file page 1",
+          "precision": "page"
+        }
+      ],
+      "provenance": "source"
+    },
+    {
+      "id": "h-1",
+      "kind": "heading",
+      "level": 1,
+      "text": {
+        "source": [
+          {
+            "t": "text",
+            "value": "1. Demonstration values"
+          }
+        ],
+        "zh": [
+          {
+            "t": "text",
+            "value": "1　演示数值"
+          }
+        ]
+      },
+      "source_refs": [
+        {
+          "source_id": "src-pdf",
+          "page_index": 0,
+          "locator": "PDF file page 1",
+          "precision": "page"
+        }
+      ],
+      "provenance": "source"
+    },
+    {
+      "id": "p-1",
+      "kind": "paragraph",
+      "text": {
+        "source": [
+          {
+            "t": "text",
+            "value": "We define two demonstration values: a = 2 and b = 3."
+          }
+        ],
+        "zh": [
+          {
+            "t": "text",
+            "value": "本例定义两个演示数值：a = 2，b = 3。"
+          }
+        ]
+      },
+      "source_refs": [
+        {
+          "source_id": "src-pdf",
+          "page_index": 0,
+          "locator": "PDF file page 1",
+          "precision": "page"
+        }
+      ],
+      "provenance": "source"
+    },
+    {
+      "id": "p-2",
+      "kind": "paragraph",
+      "text": {
+        "source": [
+          {
+            "t": "text",
+            "value": "Their sum is a + b = 5. No empirical claim is made."
+          }
+        ],
+        "zh": [
+          {
+            "t": "text",
+            "value": "二者之和为 a + b = 5。这不是实测结论。"
+          }
+        ]
+      },
+      "source_refs": [
+        {
+          "source_id": "src-pdf",
+          "page_index": 0,
+          "locator": "PDF file page 1",
+          "precision": "page"
+        }
+      ],
+      "provenance": "source"
+    }
+  ]
+}

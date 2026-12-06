@@ -1,7 +1,8 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth
 from django.urls import path
-from library import accounts, views, annotation_views
+from library import accounts, views, annotation_views, package_views, product_views, batch_views, category_views
+from library.schematic_upload import upload_schematic
 
 urlpatterns = [
  path('',views.home,name='home'),path('healthz/',views.health),
@@ -11,7 +12,34 @@ urlpatterns = [
  path('anonymous/',accounts.anonymous_login,name='anonymous-login'),
  path('logout/',auth.LogoutView.as_view(),name='logout'),
  path('password/',accounts.password,name='password'),
- path('admin/',admin.site.urls),path('upload/',views.upload,name='upload'),
+ path('admin/',admin.site.urls),path('upload/',package_views.upload,name='upload'),
+ path('interaction-lab/',product_views.interaction_lab,name='interaction-lab'),
+ path('categories/',category_views.index,name='category-index'),
+ path('categories/<int:pk>/',category_views.detail,name='category-detail'),
+ path('api/categories/<int:pk>/papers/<uuid:paper_id>/',category_views.membership),
+ path('api/categories/',product_views.categories),
+ path('upload/task/',package_views.create_task,name='create-task'),
+ path('upload/schematic/',upload_schematic,name='upload-schematic'),
+ path('upload/result/',package_views.create_result,name='create-result'),
+ path('upload/<slug:kind>/',package_views.upload_document,name='upload-document'),
+ path('batches/',batch_views.create,name='batch-create'),
+ path('batches/<uuid:pk>/',batch_views.detail,name='batch-detail'),
+ path('batches/<uuid:pk>/upload/',batch_views.upload,name='batch-upload'),
+ path('batches/<uuid:pk>/status/',batch_views.status,name='batch-status'),
+ path('batches/<uuid:pk>/cancel/',batch_views.cancel,name='batch-cancel'),
+ path('batches/<uuid:pk>/retry/',batch_views.retry_job,name='batch-retry'),
+ path('batches/<uuid:pk>/download/',batch_views.download,name='batch-download'),
+ path('batches/<uuid:pk>/publish/',batch_views.publish,name='batch-publish'),
+ path('preparations/<uuid:token>/delete/',package_views.preparation_delete,name='preparation-delete'),
+ path('tasks/<uuid:token>/',package_views.task_detail,name='task-detail'),
+ path('tasks/<uuid:token>/download/',package_views.task_download,name='task-download'),
+ path('results/<uuid:token>/',package_views.result_preview,name='result-preview'),
+ path('results/<uuid:token>/repair/',package_views.result_repair,name='result-repair'),
+ path('results/<uuid:token>/resources/<path:name>',package_views.result_resource,name='result-resource'),
+ path('materials/<str:name>',package_views.materials,name='materials'),
+ path('standard-example/',package_views.example_preview,name='example-preview'),
+ path('standard-example/resources/<path:name>',package_views.example_resource,name='example-resource'),
+ path('papers/<uuid:pk>/revisions/<uuid:revision_id>/resources/<path:name>',package_views.standard_resource,name='standard-resource'),
  path('preview/<uuid:token>/',views.preview,name='preview'),
  path('preview/<uuid:token>/metadata/',views.stage_metadata,name='stage-metadata'),
  path('preview/<uuid:token>/files/<str:name>',views.stage_file,name='stage-file'),
@@ -25,8 +53,14 @@ urlpatterns = [
  path('api/papers/<uuid:pk>/revisions/<uuid:revision_id>/pdf/',annotation_views.pdf_document,name='revision-pdf'),
  path('api/papers/<uuid:pk>/revisions/<uuid:revision_id>/pdf/pages/<int:page_index>/',annotation_views.pdf_page_text),
  path('api/papers/<uuid:pk>/ratings/',views.ratings),
+ path('api/papers/<uuid:pk>/reaction/',product_views.paper_reaction,name='paper-reaction'),
  path('api/papers/<uuid:pk>/ratings/<str:dimension>/',views.rating),
+ path('api/papers/<uuid:pk>/activity/',views.activity),
  path('api/papers/<uuid:pk>/comments/',views.comments),
+ path('api/papers/<uuid:pk>/comments/reactions/',product_views.comment_reactions),
+ path('api/papers/<uuid:pk>/tags/',product_views.paper_tags),
+ path('api/papers/<uuid:pk>/categories/',product_views.paper_categories),
+ path('api/papers/<uuid:pk>/comments/<int:comment_id>/reaction/',product_views.reaction),
  path('api/papers/<uuid:pk>/comments/<int:comment_id>/',views.comment_detail),
  path('api/papers/<uuid:pk>/comments/<int:comment_id>/hide/',views.comment_hide),
 ]

@@ -1,0 +1,52 @@
+{
+  "time": "2026-10-20T08:43:04.106109+00:00",
+  "checks": [
+    "two upload areas rendered",
+    "no file does not create a task",
+    "legacy reader idaes-pair-v1",
+    "legacy reader ammonia-pair-v2",
+    "general kit separate from task input",
+    "source upload redirects to task",
+    "real PDF parsing and task generation: ready ",
+    "task detail rendered",
+    "task preserves exact input bytes",
+    "task source hash",
+    "task contains all production materials",
+    "another account cannot download task",
+    "task/result mixup explained",
+    "failure page rendered",
+    "structured repair report",
+    "repair report owner isolation",
+    "standard result real media checks: ready ",
+    "trusted preview with equations and tables",
+    "preview owner isolation",
+    "staged source owner isolation",
+    "PDF read is inline",
+    "PDF download is explicit",
+    "zero tags cannot publish",
+    "publication redirects to reader",
+    "publication recorded",
+    "native Chinese has no fabricated English title",
+    "publish retry is idempotent",
+    "native reader and derived PDF label",
+    "published source bytes unchanged",
+    "25 canonical Chinese units",
+    "all existing paper and revision files unchanged",
+    "maintenance verifies new and legacy formats",
+    "backup restore preserves all published file bytes"
+  ],
+  "counts_before": {
+    "papers": 2,
+    "revisions": 2
+  },
+  "pdf_headers": {
+    "content_type": "application/pdf",
+    "disposition": "inline; filename=\"original.pdf\""
+  },
+  "counts_after": {
+    "papers": 3,
+    "revisions": 3
+  },
+  "paper": "51cdf493-5829-4ee6-adcc-7740f617e5fa",
+  "revision": "1c954870-d3a2-4158-9380-ed7cca693fd9"
+}

@@ -1,0 +1,70 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "package_type": {
+      "const": "gareader.result"
+    },
+    "package_version": {
+      "const": "1.0"
+    },
+    "toolkit_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "article_file": {
+      "const": "article.json"
+    },
+    "report_file": {
+      "const": "quality/report.json"
+    },
+    "preview_file": {
+      "const": "preview.html"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "bytes"
+        ]
+      },
+      "minItems": 1
+    },
+    "document_type": {
+      "enum": [
+        "paper",
+        "specification",
+        "software_manual",
+        "other"
+      ]
+    }
+  },
+  "required": [
+    "package_type",
+    "package_version",
+    "toolkit_version",
+    "article_file",
+    "report_file",
+    "preview_file",
+    "files"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

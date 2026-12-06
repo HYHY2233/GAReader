@@ -1,0 +1,22 @@
+{
+  "format": "gareader.article",
+  "version": "1.0",
+  "document_key": "replace-with-stable-document-key",
+  "mode": "zh_original",
+  "source_language": "zh-CN",
+  "title": {
+    "source": "【待替换】原论文题名",
+    "zh": null
+  },
+  "authors": [],
+  "year": null,
+  "doi": null,
+  "scope": {
+    "kind": "full",
+    "description": "【待替换】完整处理范围"
+  },
+  "is_demo": false,
+  "suggested_tags": [],
+  "sources": [],
+  "units": []
+}

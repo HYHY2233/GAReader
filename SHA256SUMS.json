@@ -1,7 +1,7 @@
 {
   "format": "gareader-source-manifest-v1",
   "created_on": "2026-12-13",
-  "code_commit": "6130f202f3834ccb2d902336e07abaa9a35709cd",
+  "code_commit": "794c333567e514e34119f322fe06b8986ee276e0",
   "note": "Hashes cover the Git source blobs in this distribution. Runtime data and this manifest are excluded.",
   "files": [
     {
@@ -181,8 +181,8 @@
     },
     {
       "path": "app/library/media_sandbox.py",
-      "bytes": 19339,
-      "sha256": "3457d69e725cdae886f7d9c67b5c8d8efc3f4fe90aa0f1a4683bd17821eaeb7f"
+      "bytes": 19630,
+      "sha256": "68d1b7592ecbc2fd9be4db2993af3a3d4f9a482874f2ebb197b3cf283dda0f12"
     },
     {
       "path": "app/library/media_worker.py",
@@ -4836,8 +4836,8 @@
     },
     {
       "path": "docs/V5_MAINTENANCE.md",
-      "bytes": 6771,
-      "sha256": "9e10f323be52128a809a878f7c00a4f7e7f74125ee2d1ae3e9525b41fce8747c"
+      "bytes": 6867,
+      "sha256": "352bf5d6d0aa66c92dc801628dfc28b5c7041537edde5f088b0d7417ff723c9c"
     },
     {
       "path": "docs/root-cause-v4/after-ammonia-abstract-both-19.png",

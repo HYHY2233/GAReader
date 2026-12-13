@@ -34,6 +34,7 @@ Ubuntu 公网镜像使用 Bubblewrap。管理员通过系统包管理器安装 `
 `util-linux`，网站使用现有普通系统账号和发行版 Python 的虚拟环境运行。每次解析
 使用独立的网络和进程命名空间，只读挂载本次输入和解析代码，返回结果最多 100 MiB。
 解析进程的内存上限为 768 MiB，CPU 时间上限为 60 秒，墙钟上限为 120 秒。
+HTTPS 服务监听 443 所用的系统权限会在启动 Bubblewrap 前从解析进程清除。
 
 更新公网服务前，在隔离代码副本和同一服务账号下运行 `python tools/v5-sandbox-check.py`。
 若 Ubuntu 24.04 阻止 Bubblewrap 初始化命名空间，先检查 `/usr/bin/bwrap` 是否已有

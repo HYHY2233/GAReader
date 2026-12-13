@@ -256,16 +256,20 @@ def _windows_worker(argv, job_dir, code_roots, timeout):
 def _linux_worker(library, job_dir, timeout):
     bwrap = Path('/usr/bin/bwrap')
     prlimit = Path('/usr/bin/prlimit')
+    setpriv = Path('/usr/bin/setpriv')
     if os.geteuid() == 0:
         raise SandboxError('Linux 文件解析服务须使用普通系统账号运行。')
-    if not bwrap.is_file() or not prlimit.is_file():
+    if not all(path.is_file() for path in (bwrap, prlimit, setpriv)):
         raise SandboxError('服务器尚未安装 Linux 文件解析沙箱。请联系管理员。')
 
     executable = Path(getattr(sys, '_base_executable', sys.executable)).resolve()
     if executable.parent not in {Path('/usr/bin'), Path('/usr/local/bin')}:
         raise SandboxError('Linux 文件解析服务须使用发行版或 /usr/local 安装的 Python。')
     packages = Path(sysconfig.get_path('platlib')).resolve()
+    # The HTTPS service may inherit CAP_NET_BIND_SERVICE. Clear inherited
+    # privileges only for the sandbox launcher; Bubblewrap expects none.
     command = [
+        str(setpriv), '--inh-caps=-all', '--ambient-caps=-all', '--no-new-privs', '--',
         str(bwrap), '--unshare-user', '--disable-userns', '--unshare-pid',
         '--unshare-net', '--unshare-ipc', '--unshare-uts', '--cap-drop', 'ALL',
         '--new-session', '--die-with-parent', '--clearenv',

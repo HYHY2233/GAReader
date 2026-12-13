@@ -1,7 +1,7 @@
 {
   "format": "gareader-source-manifest-v1",
-  "created_on": "2026-12-07",
-  "code_commit": "bdc7dabdbd84f2792c0a165ecaed53b988417dbf",
+  "created_on": "2026-12-13",
+  "code_commit": "6130f202f3834ccb2d902336e07abaa9a35709cd",
   "note": "Hashes cover the Git source blobs in this distribution. Runtime data and this manifest are excluded.",
   "files": [
     {
@@ -181,13 +181,13 @@
     },
     {
       "path": "app/library/media_sandbox.py",
-      "bytes": 15610,
-      "sha256": "a22e64eac08f50eb779481c0da69275bbfc4673acee8c1e970d6ca52298d40d6"
+      "bytes": 19339,
+      "sha256": "3457d69e725cdae886f7d9c67b5c8d8efc3f4fe90aa0f1a4683bd17821eaeb7f"
     },
     {
       "path": "app/library/media_worker.py",
-      "bytes": 4440,
-      "sha256": "765111473fbde5d9656fa11c642167642611445d4968665554d3031f4fa8cd15"
+      "bytes": 5894,
+      "sha256": "834818e88b78dba1b935971776f6b937d1448a037cc91d1b3c8e49450ba158d2"
     },
     {
       "path": "app/library/middleware.py",
@@ -4836,8 +4836,8 @@
     },
     {
       "path": "docs/V5_MAINTENANCE.md",
-      "bytes": 5998,
-      "sha256": "82e980a82d113aa8ea0aa14eb7f6395c40f0e24d845d1a8b459d0b1a134a71ae"
+      "bytes": 6771,
+      "sha256": "9e10f323be52128a809a878f7c00a4f7e7f74125ee2d1ae3e9525b41fce8747c"
     },
     {
       "path": "docs/root-cause-v4/after-ammonia-abstract-both-19.png",
@@ -5541,8 +5541,8 @@
     },
     {
       "path": "tools/TESTING.md",
-      "bytes": 18122,
-      "sha256": "eae28fade82dae39acbe4d1ebb546e70a9660abf4945b27dc8eeb2f86032d066"
+      "bytes": 18245,
+      "sha256": "1b0b9d27ed8268624417f64591d3f2e0ec88b51d6a68cd06107383c38ec86d06"
     },
     {
       "path": "tools/annotation-display-tests.cjs",
@@ -5578,6 +5578,11 @@
       "path": "tools/https_reader.py",
       "bytes": 1594,
       "sha256": "74b8d67eb0fe9e82a924ca608add6efb9d9f77473aaacc4b5c81ca26571b2db2"
+    },
+    {
+      "path": "tools/linux/gareader-bwrap.apparmor",
+      "bytes": 260,
+      "sha256": "2ca052af9f32e7da1185b4790c3c177abeb9caa4dc193b9ac5febbc679ce20d2"
     },
     {
       "path": "tools/maintenance-tests.py",
@@ -5826,8 +5831,8 @@
     },
     {
       "path": "tools/v5-sandbox-check.py",
-      "bytes": 3405,
-      "sha256": "c14e28b2b0aea4d061fc0e509b38399e3c358e993a6d4ac669d9c8c18bc33839"
+      "bytes": 3707,
+      "sha256": "2e519bc330adca342a2fe09fd18bfa75e7ee328386be91069e1256fda6096566"
     },
     {
       "path": "tools/v5-workflow-check.py",

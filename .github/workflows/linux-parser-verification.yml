@@ -18,7 +18,26 @@ jobs:
           /usr/bin/bwrap --version
           /usr/bin/python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/python" -m pip install --disable-pip-version-check -r requirements.lock
+      - name: Diagnose sandbox startup on Ubuntu
+        run: |
+          echo "Namespacing and required switches"
+          /usr/bin/bwrap --help | grep -E 'size|unshare-user|disable-userns|remount-ro' || true
+          dpkg-query -L bubblewrap apparmor | grep -E 'apparmor.d.*(bwrap|bubblewrap)' || true
+          ls -l /usr/bin/bwrap
+          sudo aa-status 2>/dev/null | grep -E 'bwrap|bubblewrap' || true
+          cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+          "$RUNNER_TEMP/venv/bin/python" - <<'PY'
+          import runpy, subprocess, sys
+          original = subprocess.run
+          def report_first_sandbox_error(args, **kwargs):
+              if args[0] == '/usr/bin/bwrap':
+                  kwargs['stderr'] = None
+              return original(args, **kwargs)
+          subprocess.run = report_first_sandbox_error
+          runpy.run_path('tools/v5-sandbox-check.py', run_name='__main__')
+          PY
       - name: Verify namespace isolation and real PDF and DOCX parsing
         run: |
           "$RUNNER_TEMP/venv/bin/python" -B tools/v5-sandbox-check.py
           "$RUNNER_TEMP/venv/bin/python" -B .github/workflows/linux-parser-http.py
+

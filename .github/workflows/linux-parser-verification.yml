@@ -15,6 +15,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends bubblewrap util-linux python3-venv
+          sudo install -m 0644 tools/linux/gareader-bwrap.apparmor /etc/apparmor.d/gareader-bwrap
+          sudo apparmor_parser -r /etc/apparmor.d/gareader-bwrap
           /usr/bin/bwrap --version
           /usr/bin/python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/python" -m pip install --disable-pip-version-check -r requirements.lock
@@ -40,4 +42,5 @@ jobs:
         run: |
           "$RUNNER_TEMP/venv/bin/python" -B tools/v5-sandbox-check.py
           "$RUNNER_TEMP/venv/bin/python" -B .github/workflows/linux-parser-http.py
+
 

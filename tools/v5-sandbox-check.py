@@ -1,8 +1,9 @@
-"""Real Windows isolation and media parsing checks using only demo fixtures."""
+"""Real Windows and Linux isolation checks using only demo fixtures."""
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import json
+import os
 import socket
 import sys
 from zipfile import ZipFile
@@ -24,8 +25,10 @@ def main():
         with socket.create_connection(server.getsockname(), timeout=3):
             control, _ = server.accept()
             control.close()
-        result = inspect_media({}, scratch/'jobs', probe={
-            'outside_file': str(sentinel), 'port': server.getsockname()[1]})
+        probe = {'outside_file': str(sentinel), 'port': server.getsockname()[1]}
+        if sys.platform == 'linux':
+            probe['host_network_namespace'] = os.readlink('/proc/self/ns/net')
+        result = inspect_media({}, scratch/'jobs', probe=probe)
         with socket.create_connection(server.getsockname(), timeout=3):
             control, _ = server.accept()
             control.close()
@@ -33,9 +36,12 @@ def main():
     (ROOT/'evidence/v5').mkdir(parents=True, exist_ok=True)
     (ROOT/'evidence/v5/parser-probe.json').write_text(json.dumps(checks, indent=2), encoding='utf-8')
     print(json.dumps(checks), flush=True)
-    assert all(checks.get(key) is True for key in [
-        'outside_read_blocked', 'network_blocked', 'child_process_blocked', 'is_appcontainer', 'no_capabilities'
-    ]), checks
+    expected = ['outside_read_blocked', 'network_blocked', 'child_process_blocked', 'no_capabilities']
+    if sys.platform == 'linux':
+        expected.extend(['input_write_blocked', 'separate_network_namespace', 'no_new_privileges'])
+    else:
+        expected.append('is_appcontainer')
+    assert all(checks.get(key) is True for key in expected), checks
     fixtures = scratch/'fixtures'
     fixtures.mkdir(exist_ok=True)
     inputs = {}

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import stat
@@ -29,6 +30,8 @@ def pdf_info(path):
 
 
 def isolation_probe(config):
+    if sys.platform == 'linux':
+        return linux_isolation_probe(config)
     import ctypes as C
     from ctypes import wintypes as W
     import socket
@@ -76,6 +79,40 @@ def isolation_probe(config):
     return result
 
 
+def linux_isolation_probe(config):
+    import socket
+    import subprocess
+
+    result = {}
+    try:
+        Path(config['outside_file']).read_bytes()
+        result['outside_read_blocked'] = False
+    except (FileNotFoundError, PermissionError):
+        result['outside_read_blocked'] = True
+    try:
+        with socket.create_connection(('127.0.0.1', config['port']), timeout=2):
+            result['network_blocked'] = False
+    except OSError:
+        result['network_blocked'] = True
+    result['separate_network_namespace'] = (
+        os.readlink('/proc/self/ns/net') != config['host_network_namespace']
+    )
+    try:
+        with Path('/work/input/request.json').open('ab'):
+            result['input_write_blocked'] = False
+    except OSError:
+        result['input_write_blocked'] = True
+    try:
+        subprocess.run([sys.executable, '-I', '-c', 'pass'], timeout=3, check=True)
+        result['child_process_blocked'] = False
+    except BlockingIOError:
+        result['child_process_blocked'] = True
+    status = dict(line.split(':', 1) for line in Path('/proc/self/status').read_text().splitlines())
+    result['no_capabilities'] = int(status['CapEff'], 16) == 0
+    result['no_new_privileges'] = int(status['NoNewPrivs']) == 1
+    return result
+
+
 def main():
     folder = Path(sys.argv[1])
     current = 'initialization'
@@ -99,7 +136,11 @@ def main():
         message = str(error) if isinstance(error, ValueError) and re.search('[\u4e00-\u9fff]', str(error)) else '原文件损坏、加密或解析不受支持。'
         result = {'ok': False, 'error': message[:300],
                   'diagnostic': {'type': type(error).__name__, 'file': current, 'reason': str(error)[:400]}}
-    (folder/'output/response.json').write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    payload = json.dumps(result, ensure_ascii=False, separators=(',', ':'))
+    if sys.platform == 'linux':
+        sys.stdout.write(payload)
+    else:
+        (folder/'output/response.json').write_text(payload, encoding='utf-8')
 
 
 if __name__ == '__main__':

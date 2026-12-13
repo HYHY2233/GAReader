@@ -18,8 +18,9 @@ node tools/annotation-display-tests.cjs
 ```
 
 `baseline` 必须先从只含两篇旧示例的升级前备份恢复到新目录；不得指向正式 `var`。
-原生检查使用 Windows AppContainer，失败即失败，不允许用 mock 替换来取得通过结果。
-`v5-sandbox-check.py` 还实际同时提交两个不同目录的解析作业。
+原生检查使用 Windows AppContainer 或 Linux Bubblewrap。安装 Linux 系统依赖后，
+请使用站点的普通系统账号在隔离源码副本运行 `python tools/v5-sandbox-check.py`。
+脚本检查同机网络和沙箱外文件的隔离、PDF/DOCX/图片解析，以及不同目录的并发解析。
 
 完整流程脚本依赖本次演示材料，部分目录固定为 `workflow-01`、`extra-01`、
 `ocr-blind`。这是可审查的场景回放，不是可无条件反复运行的一键测试。

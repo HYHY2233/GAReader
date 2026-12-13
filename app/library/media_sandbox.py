@@ -1,9 +1,7 @@
-"""Windows AppContainer worker with no network capabilities and a bounded job.
+"""Isolated file parsing with Windows AppContainer or Linux Bubblewrap.
 
-Only code/runtime directories are readable. Each serialized invocation grants
-access to its own input and output directories; it cannot read the application
-database, configuration, another upload, or the user's documents. There is no
-unsandboxed fallback. Microsoft API reference:
+The worker receives a private copy of the current input and the runtime needed
+to parse it. There is no unsandboxed fallback. Microsoft API reference:
 https://learn.microsoft.com/windows/win32/secauthz/implementing-an-appcontainer
 """
 from __future__ import annotations
@@ -18,12 +16,16 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import time
 
 
 class SandboxError(RuntimeError):
     pass
+
+
+_MAX_RESPONSE = 100 * 1024**2
 
 
 def _inside(path, root):
@@ -251,13 +253,65 @@ def _windows_worker(argv, job_dir, code_roots, timeout):
             raise SandboxError('隔离解析的临时授权或沙箱配置清理失败，请先检查本机环境。') from cleanup_error
 
 
+def _linux_worker(library, job_dir, timeout):
+    bwrap = Path('/usr/bin/bwrap')
+    prlimit = Path('/usr/bin/prlimit')
+    if os.geteuid() == 0:
+        raise SandboxError('Linux 文件解析服务须使用普通系统账号运行。')
+    if not bwrap.is_file() or not prlimit.is_file():
+        raise SandboxError('服务器尚未安装 Linux 文件解析沙箱。请联系管理员。')
+
+    executable = Path(getattr(sys, '_base_executable', sys.executable)).resolve()
+    if executable.parent not in {Path('/usr/bin'), Path('/usr/local/bin')}:
+        raise SandboxError('Linux 文件解析服务须使用发行版或 /usr/local 安装的 Python。')
+    packages = Path(sysconfig.get_path('platlib')).resolve()
+    command = [
+        str(bwrap), '--unshare-user', '--disable-userns', '--unshare-pid',
+        '--unshare-net', '--unshare-ipc', '--unshare-uts', '--cap-drop', 'ALL',
+        '--new-session', '--die-with-parent', '--clearenv',
+        '--setenv', 'LANG', 'C.UTF-8', '--setenv', 'HOME', '/tmp',
+        '--setenv', 'PATH', '/usr/bin', '--setenv', 'TMPDIR', '/tmp',
+        '--dev', '/dev', '--proc', '/proc', '--size', str(32 * 1024**2), '--tmpfs', '/tmp',
+        '--ro-bind', str(executable), str(executable),
+        '--ro-bind', str(prlimit), str(prlimit),
+        '--ro-bind', str(packages), '/deps', '--ro-bind', str(library), '/parser',
+        '--ro-bind', str(job_dir/'input'), '/work/input',
+    ]
+    runtime_dirs = ['/lib', '/lib64', '/usr/lib', '/usr/lib64', '/usr/share/fonts', '/etc/fonts']
+    if executable.parent == Path('/usr/local/bin'):
+        runtime_dirs.append('/usr/local/lib')
+    for directory in runtime_dirs:
+        command.extend(['--ro-bind-try', directory, directory])
+    command.extend([
+        '--chdir', '/work', '--remount-ro', '/', '--',
+        str(prlimit), f'--as={768 * 1024**2}', '--cpu=60',
+        f'--fsize={_MAX_RESPONSE}', '--nproc=1', '--nofile=64', '--core=0', '--',
+        str(executable), '-I', '-S', '-B', '-X', 'utf8', '/parser/media_worker.py', '/work', '/deps',
+    ])
+    # Give the worker just a bounded response descriptor. The host output folder
+    # stays outside its mount namespace.
+    with tempfile.TemporaryFile(dir=job_dir/'output') as output:
+        try:
+            process = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=output,
+                                     stderr=subprocess.DEVNULL, timeout=timeout, close_fds=True,
+                                     env={'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8'})
+        except subprocess.TimeoutExpired as error:
+            raise SandboxError('文件解析超过时间上限。') from error
+        except OSError as error:
+            raise SandboxError('无法启动 Linux 文件解析沙箱。请联系管理员。') from error
+        if process.returncode:
+            raise SandboxError('Linux 隔离解析未完成。请确认服务器沙箱可用、文件未超过处理上限。')
+        output.seek(0)
+        return output.read(_MAX_RESPONSE + 1)
+
+
 @contextlib.contextmanager
-def _parser_lock():
+def _parser_lock(directory):
     import portalocker
 
     # icacls updates shared runtime ACLs with read/modify/write operations.
     # A lock in an individual staging directory cannot protect those updates.
-    lock = portalocker.Lock(str(Path(tempfile.gettempdir())/'gareader-media-parser.lock'),
+    lock = portalocker.Lock(str(directory/'gareader-media-parser.lock'),
                             mode='a+b', timeout=150)
     try:
         lock.acquire()
@@ -278,7 +332,8 @@ def inspect_media(paths, scratch_root, *, probe=None, timeout=120):
     """
     scratch_root = Path(scratch_root).resolve()
     scratch_root.mkdir(parents=True, exist_ok=True)
-    with _parser_lock():
+    lock_dir = Path(tempfile.gettempdir()) if os.name == 'nt' else scratch_root
+    with _parser_lock(lock_dir):
         job_dir = _inside(Path(tempfile.mkdtemp(prefix='parse-', dir=scratch_root)), scratch_root)
         try:
             (job_dir/'input').mkdir()
@@ -295,20 +350,33 @@ def inspect_media(paths, scratch_root, *, probe=None, timeout=120):
             config = {'items': items, 'probe': probe}
             (job_dir/'input/request.json').write_text(json.dumps(config), encoding='utf-8')
             library = Path(__file__).resolve().parent
-            # The Windows venv executable launches a second interpreter.
-            # Use the real interpreter so the job can prohibit all children.
-            executable = getattr(sys, '_base_executable', sys.executable)
-            site_packages = Path(sys.prefix)/'Lib/site-packages'
-            argv = [executable, '-I', '-B', str(library/'media_worker.py'),
-                    str(job_dir), str(site_packages)]
-            code_roots = list(dict.fromkeys([
-                Path(sys.base_prefix).resolve(), Path(sys.prefix).resolve(), library,
-            ]))
-            _windows_worker(argv, job_dir, code_roots, timeout)
-            output = job_dir/'output/response.json'
-            if not output.is_file() or output.stat().st_size > 100*1024**2:
+            if sys.platform == 'linux':
+                raw = _linux_worker(library, job_dir, timeout)
+            elif os.name == 'nt':
+                # The venv launcher starts a second process on Windows. Run the
+                # underlying interpreter so the Job Object permits no children.
+                executable = getattr(sys, '_base_executable', sys.executable)
+                site_packages = Path(sys.prefix)/'Lib/site-packages'
+                argv = [executable, '-I', '-B', str(library/'media_worker.py'),
+                        str(job_dir), str(site_packages)]
+                code_roots = list(dict.fromkeys([
+                    Path(sys.base_prefix).resolve(), Path(sys.prefix).resolve(), library,
+                ]))
+                _windows_worker(argv, job_dir, code_roots, timeout)
+                output = job_dir/'output/response.json'
+                if not output.is_file() or output.stat().st_size > _MAX_RESPONSE:
+                    raise SandboxError('隔离解析未返回有效结果。')
+                raw = output.read_bytes()
+            else:
+                raise SandboxError('当前平台尚未配置文件解析沙箱。')
+            if not raw or len(raw) > _MAX_RESPONSE:
                 raise SandboxError('隔离解析未返回有效结果。')
-            result = json.loads(output.read_text(encoding='utf-8'))
+            try:
+                result = json.loads(raw)
+            except (ValueError, RecursionError) as error:
+                raise SandboxError('隔离解析未返回有效结果。') from error
+            if not isinstance(result, dict):
+                raise SandboxError('隔离解析未返回有效结果。')
             if not result.get('ok'):
                 error = SandboxError(result.get('error', '原文件解析失败。')[:300])
                 error.diagnostic = result.get('diagnostic', {})

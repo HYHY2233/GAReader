@@ -36,7 +36,15 @@ Ubuntu 公网镜像使用 Bubblewrap。管理员通过系统包管理器安装 `
 解析进程的内存上限为 768 MiB，CPU 时间上限为 60 秒，墙钟上限为 120 秒。
 
 更新公网服务前，在隔离代码副本和同一服务账号下运行 `python tools/v5-sandbox-check.py`。
-若系统阻止 Bubblewrap 创建命名空间，检查发行版提供的 AppArmor 配置是否已加载。
+若 Ubuntu 24.04 阻止 Bubblewrap 初始化命名空间，先检查 `/usr/bin/bwrap` 是否已有
+发行版提供的 AppArmor 配置。缺少时可加载仓库提供的 `tools/linux/gareader-bwrap.apparmor`：
+
+```bash
+sudo install -m 0644 tools/linux/gareader-bwrap.apparmor /etc/apparmor.d/gareader-bwrap
+sudo apparmor_parser -r /etc/apparmor.d/gareader-bwrap
+```
+
+该配置只匹配系统的 Bubblewrap 启动程序。加载后重新运行隔离验收，再更新网站进程。
 沙箱无法启动时，原文件检查会停止。macOS 的新文件解析尚未实现。
 
 原论文每次一份 PDF/DOCX，最多 150 MiB；结果 ZIP 最多 200 MiB，展开总量 600 MiB、

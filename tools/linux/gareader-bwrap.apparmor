@@ -1,0 +1,8 @@
+abi <abi/4.0>,
+include <tunables/global>
+
+# Ubuntu 24.04 restricts capabilities in user namespaces by default.
+# Allow the distribution's sandbox launcher to create the private namespaces.
+profile gareader-bwrap /usr/bin/bwrap flags=(unconfined) {
+  userns,
+}
